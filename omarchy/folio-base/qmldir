@@ -1,0 +1,36 @@
+singleton Theme 1.0 Theme.qml
+singleton ShellState 1.0 ShellState.qml
+singleton RingState 1.0 RingState.qml
+singleton Media 1.0 Media.qml
+singleton Lyrics 1.0 Lyrics.qml
+Small 1.0 Small.qml
+DeskState 1.0 DeskState.qml
+DotView 1.0 DotView.qml
+LockAuth 1.0 LockAuth.qml
+LockFace 1.0 LockFace.qml
+Sheet 1.0 Sheet.qml
+TopLine 1.0 TopLine.qml
+BottomLine 1.0 BottomLine.qml
+Page 1.0 Page.qml
+Ring 1.0 Ring.qml
+Picture 1.0 Picture.qml
+Orbit 1.0 Orbit.qml
+Dial 1.0 Dial.qml
+Numeral 1.0 Numeral.qml
+Plate 1.0 Plate.qml
+Ask 1.0 Ask.qml
+KeySheet 1.0 KeySheet.qml
+AskState 1.0 AskState.qml
+FolioDashboard 1.0 FolioDashboard.qml
+FolioDashboardMedia 1.0 FolioDashboardMedia.qml
+FolioDashboardData 1.0 FolioDashboardData.qml
+FolioDashboardGraph 1.0 FolioDashboardGraph.qml
+FolioDashboardReadings 1.0 FolioDashboardReadings.qml
+FolioObsidian 1.0 FolioObsidian.qml
+FolioSideSliders 1.0 FolioSideSliders.qml
+FolioQuickCenter 1.0 FolioQuickCenter.qml
+FolioQuickBluetooth 1.0 FolioQuickBluetooth.qml
+FolioQuickFocus 1.0 FolioQuickFocus.qml
+FolioPowerMenu 1.0 FolioPowerMenu.qml
+FolioPowerDrawer 1.0 FolioPowerDrawer.qml
+FolioWifiPanel 1.0 FolioWifiPanel.qml

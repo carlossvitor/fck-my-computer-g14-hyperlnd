@@ -2,8 +2,8 @@
 
 ## Omarchy
 
-Há agora um [tema Folio para Omarchy](omarchy/README.md), com instalador
-separado para a barra Folio, captura Glyph e visão geral Win+T. Use o instalador
+Há agora um [tema Folio para Omarchy](omarchy/README.md), com a base da barra
+incluída e instaladores separados para a barra Folio, captura Glyph e visão geral Win+T. Use o instalador
 em `omarchy/install.sh` somente dentro de uma sessão Omarchy; a sessão piloto
 Hyprland descrita abaixo continua independente.
 

@@ -20,11 +20,11 @@ if [[ "$mode" != "--theme-only" ]]; then
         echo "Execute $mode dentro de uma sessão Omarchy/Hyprland. Para instalar só o tema, use --theme-only." >&2
         exit 1
     }
-    [[ -f "$HOME/.config/quickshell/folio/shell.qml" ]] || {
-        echo "A base do Folio não está em ~/.config/quickshell/folio." >&2
+    [[ -f "$script_dir/folio-base/shell.qml" ]] || {
+        echo "A base do Folio não está no clone do GitHub." >&2
         exit 1
     }
-    for tool in qs flock systemctl; do
+    for tool in qs flock systemctl sed; do
         command -v "$tool" >/dev/null || { echo "Falta o programa: $tool" >&2; exit 1; }
     done
 fi
@@ -57,12 +57,19 @@ folio_dest="$config_dir/folio-omarchy"
 install -d "$config_dir" "$HOME/.config/systemd/user" "$HOME/.config/omarchy/folio" \
     "$HOME/.config/omarchy/hooks/theme-set.d" "$HOME/.config/omarchy/hooks/post-boot.d"
 if [[ -e "$folio_dest" ]]; then mv -- "$folio_dest" "$backup/folio-omarchy"; fi
-cp -a -- "$config_dir/folio" "$folio_dest"
+cp -a -- "$script_dir/folio-base" "$folio_dest"
+for shader in "$folio_dest"/*.qsb.b64; do
+    base64 -d "$shader" > "${shader%.b64}"
+done
+printf '{}\n' > "$folio_dest/who.json"
 for name in Theme RingState FolioPowerMenu; do
     install -m 0644 "$package_dir/overrides/$name.qml" "$folio_dest/$name.qml"
 done
 for name in Desktop Dress System Tray; do
     install -m 0644 "$package_dir/overrides/platform/$name.qml" "$folio_dest/platform/$name.qml"
+done
+for qml in "$folio_dest"/*.qml "$folio_dest"/platform/*.qml; do
+    sed -i 's@/quickshell/folio/@/quickshell/folio-omarchy/@g' "$qml"
 done
 
 unit="$HOME/.config/systemd/user/folio-omarchy.service"
