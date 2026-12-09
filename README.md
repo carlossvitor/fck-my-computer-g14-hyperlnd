@@ -67,7 +67,8 @@ Se o piloto anterior já está instalado, execute o atualizador:
 bash ~/Downloads/fck-my-computer-g14-hyperlnd/update.sh
 ```
 
-Na sessão Hyprland, o atualizador instala e habilita o Hymission com `hyprpm`.
+Na sessão Hyprland, o atualizador instala `hyprpm` pelo pacman, depois instala
+e habilita o Hymission.
 Esse plugin é compilado para a versão do Hyprland instalada no G14. Se a
 compilação falhar, o atualizador mostra o comando para tentar novamente após
 corrigir a dependência indicada pelo `hyprpm`.

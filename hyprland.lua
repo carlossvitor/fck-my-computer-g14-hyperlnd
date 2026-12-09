@@ -62,7 +62,9 @@ hl.bind("SUPER + Tab", cmd(menu .. " launcher"))
 hl.bind("SUPER + W", cmd("helium-browser"))
 hl.bind("SUPER + SHIFT + F", cmd("helium-browser"))
 hl.bind("SUPER + E", cmd("dolphin"))
-hl.bind("SUPER + T", cmd("hyprctl dispatch hymission:toggle"))
+if hl.plugin and hl.plugin.hymission then
+    hl.bind("SUPER + T", hl.plugin.hymission.toggle)
+end
 hl.bind("CTRL + Q", hl.dsp.window.close())
 hl.bind("SUPER + F", hl.dsp.window.fullscreen())
 hl.bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
