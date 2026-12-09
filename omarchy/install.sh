@@ -24,7 +24,7 @@ if [[ "$mode" != "--theme-only" ]]; then
         echo "A base do Folio não está no clone do GitHub." >&2
         exit 1
     }
-    for tool in qs flock systemctl sed; do
+    for tool in qs omarchy-shell flock systemctl sed; do
         command -v "$tool" >/dev/null || { echo "Falta o programa: $tool" >&2; exit 1; }
     done
 fi

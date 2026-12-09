@@ -229,7 +229,7 @@ Surface {
                 color: lit ? Theme.fg : Theme.dim
                 text: "WI-FI"
                 onHoveredChanged: line.say(netWord, networkMenu.status)
-                onPressed: (folioWifiPanel.visible = !folioWifiPanel.visible) /* folio-wifi: UXVpY2tzaGVsbC5leGVjRGV0YWNoZWQoWyIvdXNyL2Jpbi9weXRob24zIiwgIi9ob21lL2Nhcmxvcy8ubG9jYWwvYmluL25tLXdheWxhbmQtYWx0ZXJuYXIucHkiLCAiLS10b2dnbGUiLCAiL3Vzci9iaW4vbm0td2F5bGFuZCJdKQ== */
+                onPressed: Quickshell.execDetached(["omarchy-shell", "shell", "toggle", "omarchy.network"])
             }
             Small {
                 useFolioLabelSize: true
@@ -265,7 +265,7 @@ Surface {
                 color: Machine.battery?.low ? Theme.signal : (lit ? Theme.fg : Theme.dim)
                 text: Machine.battery ? "bat " + Machine.battery.percent + (Machine.battery.charging ? "+" : "") : ""
                 onHoveredChanged: line.say(batteryWord, Machine.battery ? "Battery " + Machine.battery.percent + " · " + Machine.battery.detail : "")
-                onPressed: batteryProfileMenu.visible = !batteryProfileMenu.visible
+                onPressed: Quickshell.execDetached(["omarchy-shell", "shell", "toggle", "omarchy.power"])
             }
         }
     }

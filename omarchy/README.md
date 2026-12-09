@@ -53,6 +53,11 @@ Omarchy continuam funcionando. A troca da barra usa os ganchos `theme-set` e
 `post-boot` do Omarchy. Essa opção não altera os atalhos nem a configuração de
 teclado do Hyprland.
 
+Na barra Folio, clicar em **WI-FI** abre o painel de rede do Omarchy; clicar
+em **bat** abre o painel de energia do Omarchy. O estado exibido na barra vem
+dos mesmos serviços de rede e bateria do sistema. Os atalhos originais
+Super+Ctrl+N e Super+Ctrl+P continuam disponíveis.
+
 Para instalar só as cores e o fundo, mantendo a barra Omarchy, use
 `bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only`.
 
