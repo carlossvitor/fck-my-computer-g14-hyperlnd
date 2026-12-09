@@ -2,7 +2,8 @@
 set -euo pipefail
 
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
-systemctl --user start folio-omarchy.service glyph-shot-omarchy.service
+systemctl --user start glyph-shot-omarchy.service
+bash "$HOME/.config/omarchy/folio/theme-bar.sh"
 
 # Shiftray is optional, and may already be started by the user.
 if command -v shiftray >/dev/null && ! pgrep -x shiftray >/dev/null; then

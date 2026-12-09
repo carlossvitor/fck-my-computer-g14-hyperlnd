@@ -24,7 +24,7 @@ if [[ "$mode" == "--full" ]]; then
         echo "A base do Folio não está em ~/.config/quickshell/folio." >&2
         exit 1
     }
-    for tool in qs hyprctl python3 grim vips wl-copy xdg-user-dir busctl; do
+    for tool in qs hyprctl python3 grim vips wl-copy xdg-user-dir busctl flock; do
         command -v "$tool" >/dev/null || { echo "Falta o programa: $tool" >&2; exit 1; }
     done
     for file in "$HOME/.config/hypr/bindings.lua" "$HOME/.config/hypr/looknfeel.lua" "$HOME/.config/hypr/autostart.lua"; do
@@ -50,7 +50,8 @@ fi
 config_dir="$HOME/.config/quickshell"
 folio_dest="$config_dir/folio-omarchy"
 glyph_dest="$config_dir/glyph-shot-omarchy"
-install -d "$config_dir" "$HOME/.config/systemd/user" "$HOME/.config/omarchy/folio"
+install -d "$config_dir" "$HOME/.config/systemd/user" "$HOME/.config/omarchy/folio" \
+    "$HOME/.config/omarchy/hooks/theme-set.d"
 for pair in "folio-omarchy:$folio_dest" "glyph-shot-omarchy:$glyph_dest"; do
     name=${pair%%:*}
     path=${pair#*:}
@@ -72,6 +73,10 @@ for name in folio-omarchy glyph-shot-omarchy; do
     install -m 0644 "$script_dir/$name.service" "$unit"
 done
 install -m 0755 "$script_dir/start.sh" "$HOME/.config/omarchy/folio/start.sh"
+install -m 0755 "$script_dir/theme-bar.sh" "$HOME/.config/omarchy/folio/theme-bar.sh"
+hook="$HOME/.config/omarchy/hooks/theme-set.d/folio-bar"
+if [[ -f "$hook" ]]; then cp -p -- "$hook" "$backup/folio-bar-hook"; fi
+install -m 0755 "$script_dir/theme-set-hook.sh" "$hook"
 
 vault="$HOME/.config/systemd/user/desktop-shell.service.d/obsidian-vault.conf"
 if [[ -f "$vault" ]]; then
@@ -105,13 +110,4 @@ hyprctl configerrors
 omarchy theme set folio
 
 bash "$HOME/.config/omarchy/folio/start.sh"
-
-# Omarchy keeps its panels, menus, notifications and lock screen running.
-# Only its bar is hidden, so Folio can draw the bar without a duplicate.
-bar_off="$HOME/.local/state/omarchy/toggles/bar-off"
-if [[ ! -e "$bar_off" ]]; then
-    install -d "$(dirname -- "$bar_off")"
-    touch "$bar_off"
-    touch "$HOME/.local/state/folio-omarchy/bar-was-visible"
-fi
-echo "Folio, Glyph e Win+T instalados no Omarchy. Backup: $backup"
+echo "Folio, Glyph e Win+T instalados no Omarchy. A barra acompanha o tema. Backup: $backup"

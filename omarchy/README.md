@@ -36,6 +36,7 @@ bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only
 ```
 
 Depois, pressione **Super+Ctrl+T**: **Folio** aparece na lista de temas do
+Omarchy. O modo `--theme-only` troca as cores e o fundo; a barra continua a do
 Omarchy. Para atualizar o tema após mudanças no GitHub:
 
 ```bash
@@ -43,14 +44,24 @@ GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C "$HOME/Downloads/folio-
 bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only
 ```
 
-## Instalação completa no G14 já configurado
+## Trocar também a barra ao escolher o tema
 
-Se a base original do Folio já estiver em `~/.config/quickshell/folio`, o mesmo
-clone também permite instalar a barra, o Glyph e a visão geral:
+Se a base original do Folio estiver em `~/.config/quickshell/folio`, instale a
+integração uma vez pelo mesmo clone. Ela também instala o Glyph e a visão geral:
 
 ```bash
 bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh"
 ```
+
+Depois disso, escolher **Folio** em Super+Ctrl+T inicia a barra Folio e oculta
+somente a barra do Omarchy. Escolher outro tema encerra a barra Folio e restaura
+a barra do Omarchy. O menu, os painéis, as notificações e a tela de bloqueio do
+Omarchy continuam funcionando. A troca da barra usa o gancho `theme-set` do
+Omarchy e também é reaplicada ao iniciar a sessão.
+
+O repositório público contém a integração e o tema, mas não a base original do
+Folio. Sem `~/.config/quickshell/folio/shell.qml`, é possível instalar apenas
+as cores e o fundo.
 
 O modo completo substitui os atalhos padrões do Omarchy: Win+T (flutuar
 janela), Print, Win+S e Win+Shift+S. Win+T passa a abrir a visão geral; os atalhos de captura passam

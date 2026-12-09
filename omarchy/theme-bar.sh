@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state_dir="$HOME/.local/state/folio-omarchy"
+theme_name_file="$HOME/.local/state/omarchy/current/theme.name"
+bar_off="$HOME/.local/state/omarchy/toggles/bar-off"
+bar_was_visible="$state_dir/bar-was-visible"
+
+mkdir -p "$state_dir"
+exec 9>"$state_dir/theme-bar.lock"
+flock 9
+
+# A prior theme change may still have a hook running. Always follow the theme
+# that is active now, rather than the hook's possibly stale argument.
+theme_name=$(cat "$theme_name_file" 2>/dev/null || true)
+if [[ "$theme_name" == "folio" ]]; then
+    systemctl --user start folio-omarchy.service
+    if ! systemctl --user is-active --quiet folio-omarchy.service; then
+        echo "A barra Folio não iniciou; a barra Omarchy continua disponível." >&2
+        exit 1
+    fi
+    if [[ ! -e "$bar_off" ]]; then
+        omarchy toggle bar on
+        touch "$bar_was_visible"
+    fi
+else
+    systemctl --user stop folio-omarchy.service || true
+    if [[ -e "$bar_was_visible" ]]; then
+        omarchy toggle bar off
+        rm -f -- "$bar_was_visible"
+    fi
+fi
