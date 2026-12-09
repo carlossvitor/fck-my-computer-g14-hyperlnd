@@ -1,0 +1,11 @@
+[Unit]
+Description=Folio shell for the G14 Hyprland session
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+ExecStart=%h/.local/bin/desktop-menu-hypr serve
+Restart=on-failure
+RestartSec=2

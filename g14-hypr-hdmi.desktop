@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland G14 (HDMI)
+Comment=G14 internal screen and HDMI in Standard/Hybrid mode
+Exec=/home/carlos/.local/bin/g14-hypr-session hdmi
+Type=Application
+DesktopNames=Hyprland

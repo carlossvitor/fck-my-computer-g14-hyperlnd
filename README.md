@@ -1,2 +1,88 @@
-# fck-my-computer-g14-hyperlnd
-Configuração experimental do G14 com Hyprland, Folio adaptado e captura Glyph
+# Hyprland no G14
+
+Este repositório reúne a configuração Hyprland, as adaptações do Folio e a
+captura de tela do Glyph que Carlos testou no G14. A base do Folio e as demais
+configurações originais estão no repositório privado
+`carlossvitor/fckmycomputer-g14`. O instalador copia o Folio já presente em
+`~/.config/quickshell/folio`; portanto, este pacote ainda depende dessa
+instalação para funcionar.
+
+O instalador cria duas sessões **paralelas** às sessões SwayFX:
+`Hyprland G14 (AMD)` e `Hyprland G14 (HDMI)`. O instalador não remove o SwayFX nem o
+Folio original. A opção HDMI precisa do modo Standard/Hybrid do Shiftray.
+
+## O que está portado neste candidato
+
+- Escala 1,5 da tela interna; monitor externo em modo preferido.
+- GPU AMD isolada ou AMD + NVIDIA, conforme a sessão escolhida.
+- Atalhos principais do SwayFX, áudio, brilho da tela e do teclado, Shiftray,
+  áreas de trabalho e grupos manuais. O mapa completo está
+  em `BINDINGS.md`.
+- Win+Q fecha a janela, Win+E abre Dolphin, Win+S captura a tela e Win+R
+  entra no modo de redimensionamento. Win+Z move a janela com o mouse e
+  Win+X redimensiona.
+- A janela sob o mouse recebe o foco. O anel animado do `Ring.qml` do Folio
+  acompanha a janela ativa, inclusive quando ela é a única janela na área de
+  trabalho. As margens externas de 14 px e o espaço de 6 px entre janelas
+  seguem os dotfiles do Glyph e deixam mais área útil, como no print.
+  Win+Enter abre Kitty no mosaico, dividindo a área com as outras janelas.
+- Cópia separada do Folio, com adaptadores Hyprland para janelas, áreas de
+  trabalho, escala, saída da sessão e menu de energia.
+- Menu, Pomodoro e notas/tarefas da cópia atual do Folio. A variável do cofre
+  Obsidian é copiada da unidade de serviço existente.
+- Ferramenta de captura do Glyph em processo separado, sem a barra nem o
+  launcher do Glyph. Print, Win+S e Win+Shift+S abrem a seleção de região,
+  janela ou tela, com edição e cópia. A gravação exige `gpu-screen-recorder`.
+  O instalador inclui a lupa pontilhada e seu shader.
+- Bloqueio antes da suspensão, retomada da escala e do Folio, desligamento de
+  tela aos 5 minutos, suspensão aos 15 e temporizador de desligamento já
+  instalado no sistema.
+
+## Ainda precisa ser conferido no G14
+
+Hyprland, Quickshell e os protocolos de bloqueio/monitor exigem teste na GPU e
+na sessão reais. As funções próprias do SwayFX (por exemplo bordas internas)
+podem ter diferença visual. `record-window`, `folio-init.py`, o atalho
+`kitty-pelo-cursor.py` e a interface do `nm-wayland` ainda têm comandos
+específicos do Sway; não conte com eles nesta primeira sessão. O desligamento
+automático exige que o timer `folio-idle-poweroff@` e a regra sudoers do backup
+estejam instalados no G14.
+
+## Instalação para teste
+
+Clone este repositório privado no G14 e execute, sem sudo antes do comando:
+
+```fish
+git clone https://github.com/carlossvitor/fck-my-computer-g14-hyperlnd.git ~/Downloads/fck-my-computer-g14-hyperlnd
+bash ~/Downloads/fck-my-computer-g14-hyperlnd/install.sh
+```
+
+Se o piloto anterior já está instalado, execute o atualizador:
+
+```fish
+bash ~/Downloads/fck-my-computer-g14-hyperlnd/update.sh
+```
+
+Ele atualiza os atalhos, o efeito de foco, a captura Glyph e a forma de iniciar o Hyprland. Saia e entre de novo
+para limpar o aviso de inicialização. A captura exige `grim`, `vips`, `wl-copy`
+e `xdg-user-dir`; o atualizador informa se algum estiver ausente.
+
+Saia da sessão e escolha `Hyprland G14 (AMD)` no SDDM. Para HDMI, use
+`Standard/Hybrid` no Shiftray e escolha `Hyprland G14 (HDMI)`.
+
+Confirme nesta ordem: tela e escala, Kitty, Folio, abrir Apps, janelas e áreas
+de trabalho, áudio/brilho, trava, suspensão/retomada, grupo Win+G e HDMI.
+Se a sessão falhar, volte ao SDDM e escolha a sessão SwayFX anterior. O
+instalador guarda uma cópia de qualquer instalação piloto anterior em
+`~/.local/state/g14-hypr-migration/`.
+
+Para diagnosticar uma falha na sessão Hyprland:
+
+```fish
+hyprctl configerrors
+systemctl --user status desktop-shell-hypr.service g14-hypr-idle.service --no-pager
+journalctl --user -b -u desktop-shell-hypr.service -n 40 --no-pager
+```
+
+A migração só deve substituir a sessão padrão depois desse teste e de portar
+as funções listadas como pendentes.

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland G14 (AMD)
+Comment=G14 internal screen with lower GPU power use
+Exec=/home/carlos/.local/bin/g14-hypr-session amd
+Type=Application
+DesktopNames=Hyprland

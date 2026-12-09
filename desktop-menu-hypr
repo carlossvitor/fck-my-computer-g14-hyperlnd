@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+set -eu
+action=${1:-launcher}
+case "$action" in
+    launcher|clipboard|close|keys|lock|unlock) ;;
+    view|face) exec qs ipc -c folio-hypr call shell "$action" "${2:-next}" ;;
+    serve) exec qs -c folio-hypr --no-duplicate ;;
+    *) printf 'Ação desconhecida: %s\n' "$action" >&2; exit 2 ;;
+esac
+if [ "$action" = lock ]; then
+    qs ipc -c folio-hypr call shell lock || exec swaylock -f
+    exit 0
+fi
+exec qs ipc -c folio-hypr call shell "$action"
