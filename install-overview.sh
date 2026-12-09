@@ -12,4 +12,8 @@ fi
 hyprpm enable hymission
 hyprpm reload
 hyprctl reload
+if ! hyprctl plugin list | grep -qi hymission; then
+    echo "Hymission não carregou. Confira a saída do hyprpm acima." >&2
+    exit 1
+fi
 echo "Visão geral instalada. Pressione Win+T para abrir."
