@@ -5,6 +5,8 @@ state_dir="$HOME/.local/state/folio-omarchy"
 theme_name_file="$HOME/.local/state/omarchy/current/theme.name"
 bar_off="$HOME/.local/state/omarchy/toggles/bar-off"
 bar_was_visible="$state_dir/bar-was-visible"
+failed_boot="$state_dir/bar-failed-boot"
+boot_id=$(cat /proc/sys/kernel/random/boot_id)
 
 mkdir -p "$state_dir"
 exec 9>"$state_dir/theme-bar.lock"
@@ -14,6 +16,12 @@ flock 9
 # that is active now, rather than the hook's possibly stale argument.
 theme_name=$(cat "$theme_name_file" 2>/dev/null || true)
 if [[ "$theme_name" == "folio" ]]; then
+    # A failed start restores Omarchy's bar. Do not retry on the flag change
+    # that restoration itself creates; a new boot, reinstall or theme switch
+    # permits another attempt.
+    if [[ $(cat "$failed_boot" 2>/dev/null || true) == "$boot_id" ]]; then
+        exit 0
+    fi
     if [[ ! -e "$bar_off" ]]; then
         touch "$bar_was_visible"
     fi
@@ -23,6 +31,7 @@ if [[ "$theme_name" == "folio" ]]; then
     if ! systemctl --user start folio-omarchy.service ||
        ! systemctl --user is-active --quiet folio-omarchy.service; then
         systemctl --user stop folio-omarchy.service || true
+        printf '%s\n' "$boot_id" > "$failed_boot"
         if [[ -e "$bar_was_visible" ]]; then
             omarchy toggle bar off
             rm -f -- "$bar_was_visible"
@@ -31,6 +40,7 @@ if [[ "$theme_name" == "folio" ]]; then
         exit 1
     fi
 else
+    rm -f -- "$failed_boot"
     systemctl --user stop folio-omarchy.service || true
     if [[ -e "$bar_was_visible" ]]; then
         omarchy toggle bar off

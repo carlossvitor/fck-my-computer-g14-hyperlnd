@@ -94,6 +94,7 @@ install -m 0755 "$script_dir/theme-set-hook.sh" "$boot_hook"
 systemctl --user daemon-reload
 systemctl --user enable folio-bar-resync.path
 systemctl --user restart folio-bar-resync.path
+rm -f -- "$HOME/.local/state/folio-omarchy/bar-failed-boot"
 if [[ "$mode" == "--with-bar" ]]; then
     omarchy theme set folio
     bash "$HOME/.config/omarchy/folio/theme-bar.sh"
