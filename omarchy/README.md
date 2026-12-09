@@ -91,6 +91,13 @@ O instalador também remove os
 atalhos padrão ligados a códigos físicos das teclas 1–0, `-`, crase e `/`,
 que de outra forma poderiam disparar junto com os atalhos Folio.
 
+Para atualizar somente os atalhos em uma instalação já feita, sem reinstalar
+a barra, Glyph e Hymission:
+
+```bash
+bash "$HOME/Downloads/folio-omarchy-github/omarchy/apply-bindings.sh"
+```
+
 ## Teclado US Internacional
 
 Se `input.lua` mostra `error loading module 'hypr.input'` depois de editar o
