@@ -47,17 +47,25 @@ bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only
 ## Trocar também a barra ao escolher o tema
 
 Se a base original do Folio estiver em `~/.config/quickshell/folio`, instale a
-integração uma vez pelo mesmo clone. Ela também instala o Glyph e a visão geral:
+integração da barra uma vez pelo mesmo clone:
 
 ```bash
-bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh"
+bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --with-bar
 ```
 
 Depois disso, escolher **Folio** em Super+Ctrl+T inicia a barra Folio e oculta
 somente a barra do Omarchy. Escolher outro tema encerra a barra Folio e restaura
 a barra do Omarchy. O menu, os painéis, as notificações e a tela de bloqueio do
-Omarchy continuam funcionando. A troca da barra usa o gancho `theme-set` do
-Omarchy e também é reaplicada ao iniciar a sessão.
+Omarchy continuam funcionando. A troca da barra usa os ganchos `theme-set` e
+`post-boot` do Omarchy. Essa opção não altera os atalhos nem a configuração de
+teclado do Hyprland.
+
+Para instalar também a captura Glyph e a visão geral Win+T do piloto, use o
+modo completo:
+
+```bash
+bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh"
+```
 
 O repositório público contém a integração e o tema, mas não a base original do
 Folio. Sem `~/.config/quickshell/folio/shell.qml`, é possível instalar apenas
@@ -83,8 +91,9 @@ systemctl --user status folio-omarchy.service glyph-shot-omarchy.service --no-pa
 2. Somente no modo completo, pressione Win+T com duas janelas abertas; arraste
    uma prévia para outra área na faixa lateral.
 3. No modo completo, pressione Print e faça uma captura pelo Glyph.
-4. No modo completo, confirme a barra Folio e o Shiftray ao lado dos ícones
-   de bandeja.
+4. No modo `--with-bar` ou completo, confirme que Folio mostra a barra Folio e
+   outro tema restaura a barra Omarchy.
+5. No modo completo, confira o Shiftray ao lado dos ícones de bandeja.
 
 O código foi conferido fora de uma sessão Omarchy. O resultado da barra,
 captura e atalhos ainda precisa ser confirmado no G14 com Omarchy instalado.

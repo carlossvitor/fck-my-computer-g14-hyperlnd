@@ -2,8 +2,8 @@
 set -euo pipefail
 
 mode=${1:---full}
-[[ "$mode" == "--full" || "$mode" == "--theme-only" ]] || {
-    echo "Uso: bash install.sh [--full|--theme-only]" >&2
+[[ "$mode" == "--full" || "$mode" == "--with-bar" || "$mode" == "--theme-only" ]] || {
+    echo "Uso: bash install.sh [--full|--with-bar|--theme-only]" >&2
     exit 2
 }
 (( EUID != 0 )) || { echo "Execute sem sudo antes do script." >&2; exit 1; }
@@ -15,16 +15,21 @@ package_dir=$(dirname -- "$script_dir")
 theme_dir="$HOME/.config/omarchy/themes/folio"
 backup="$HOME/.local/state/folio-omarchy/backups/$(date +%Y%m%d-%H%M%S)-$$"
 
-if [[ "$mode" == "--full" ]]; then
+if [[ "$mode" != "--theme-only" ]]; then
     [[ -n "${OMARCHY_PATH:-}" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || {
-        echo "Execute --full dentro de uma sessão Omarchy/Hyprland. Para instalar só o tema, use --theme-only." >&2
+        echo "Execute $mode dentro de uma sessão Omarchy/Hyprland. Para instalar só o tema, use --theme-only." >&2
         exit 1
     }
     [[ -f "$HOME/.config/quickshell/folio/shell.qml" ]] || {
         echo "A base do Folio não está em ~/.config/quickshell/folio." >&2
         exit 1
     }
-    for tool in qs hyprctl python3 grim vips wl-copy xdg-user-dir busctl flock; do
+    for tool in qs flock systemctl; do
+        command -v "$tool" >/dev/null || { echo "Falta o programa: $tool" >&2; exit 1; }
+    done
+fi
+if [[ "$mode" == "--full" ]]; then
+    for tool in hyprctl python3 grim vips wl-copy xdg-user-dir busctl; do
         command -v "$tool" >/dev/null || { echo "Falta o programa: $tool" >&2; exit 1; }
     done
     for file in "$HOME/.config/hypr/bindings.lua" "$HOME/.config/hypr/looknfeel.lua" "$HOME/.config/hypr/autostart.lua"; do
@@ -49,17 +54,10 @@ fi
 
 config_dir="$HOME/.config/quickshell"
 folio_dest="$config_dir/folio-omarchy"
-glyph_dest="$config_dir/glyph-shot-omarchy"
 install -d "$config_dir" "$HOME/.config/systemd/user" "$HOME/.config/omarchy/folio" \
-    "$HOME/.config/omarchy/hooks/theme-set.d"
-for pair in "folio-omarchy:$folio_dest" "glyph-shot-omarchy:$glyph_dest"; do
-    name=${pair%%:*}
-    path=${pair#*:}
-    if [[ -e "$path" ]]; then mv -- "$path" "$backup/$name"; fi
-done
+    "$HOME/.config/omarchy/hooks/theme-set.d" "$HOME/.config/omarchy/hooks/post-boot.d"
+if [[ -e "$folio_dest" ]]; then mv -- "$folio_dest" "$backup/folio-omarchy"; fi
 cp -a -- "$config_dir/folio" "$folio_dest"
-cp -a -- "$package_dir/glyph-shot" "$glyph_dest"
-base64 -d "$package_dir/glyph-shot/components/shaders/dots.frag.qsb.b64" > "$glyph_dest/components/shaders/dots.frag.qsb"
 for name in Theme RingState FolioPowerMenu; do
     install -m 0644 "$package_dir/overrides/$name.qml" "$folio_dest/$name.qml"
 done
@@ -67,16 +65,33 @@ for name in Desktop Dress System Tray; do
     install -m 0644 "$package_dir/overrides/platform/$name.qml" "$folio_dest/platform/$name.qml"
 done
 
-for name in folio-omarchy glyph-shot-omarchy; do
-    unit="$HOME/.config/systemd/user/$name.service"
-    if [[ -f "$unit" ]]; then cp -p -- "$unit" "$backup/$name.service"; fi
-    install -m 0644 "$script_dir/$name.service" "$unit"
-done
-install -m 0755 "$script_dir/start.sh" "$HOME/.config/omarchy/folio/start.sh"
+unit="$HOME/.config/systemd/user/folio-omarchy.service"
+if [[ -f "$unit" ]]; then cp -p -- "$unit" "$backup/folio-omarchy.service"; fi
+install -m 0644 "$script_dir/folio-omarchy.service" "$unit"
 install -m 0755 "$script_dir/theme-bar.sh" "$HOME/.config/omarchy/folio/theme-bar.sh"
 hook="$HOME/.config/omarchy/hooks/theme-set.d/folio-bar"
 if [[ -f "$hook" ]]; then cp -p -- "$hook" "$backup/folio-bar-hook"; fi
 install -m 0755 "$script_dir/theme-set-hook.sh" "$hook"
+boot_hook="$HOME/.config/omarchy/hooks/post-boot.d/folio-bar"
+if [[ -f "$boot_hook" ]]; then cp -p -- "$boot_hook" "$backup/folio-bar-post-boot-hook"; fi
+install -m 0755 "$script_dir/theme-set-hook.sh" "$boot_hook"
+
+systemctl --user daemon-reload
+if [[ "$mode" == "--with-bar" ]]; then
+    omarchy theme set folio
+    bash "$HOME/.config/omarchy/folio/theme-bar.sh"
+    echo "A barra Folio agora acompanha o tema. Backup: $backup"
+    exit 0
+fi
+
+glyph_dest="$config_dir/glyph-shot-omarchy"
+if [[ -e "$glyph_dest" ]]; then mv -- "$glyph_dest" "$backup/glyph-shot-omarchy"; fi
+cp -a -- "$package_dir/glyph-shot" "$glyph_dest"
+base64 -d "$package_dir/glyph-shot/components/shaders/dots.frag.qsb.b64" > "$glyph_dest/components/shaders/dots.frag.qsb"
+unit="$HOME/.config/systemd/user/glyph-shot-omarchy.service"
+if [[ -f "$unit" ]]; then cp -p -- "$unit" "$backup/glyph-shot-omarchy.service"; fi
+install -m 0644 "$script_dir/glyph-shot-omarchy.service" "$unit"
+install -m 0755 "$script_dir/start.sh" "$HOME/.config/omarchy/folio/start.sh"
 
 vault="$HOME/.config/systemd/user/desktop-shell.service.d/obsidian-vault.conf"
 if [[ -f "$vault" ]]; then
