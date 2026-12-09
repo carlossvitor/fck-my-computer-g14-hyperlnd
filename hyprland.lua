@@ -63,7 +63,9 @@ hl.bind("SUPER + W", cmd("helium-browser"))
 hl.bind("SUPER + SHIFT + F", cmd("helium-browser"))
 hl.bind("SUPER + E", cmd("dolphin"))
 if hl.plugin and hl.plugin.hymission then
-    hl.bind("SUPER + T", hl.plugin.hymission.toggle)
+    hl.bind("SUPER + T", function()
+        hl.plugin.hymission.toggle("forceall")
+    end)
 end
 hl.bind("CTRL + Q", hl.dsp.window.close())
 hl.bind("SUPER + F", hl.dsp.window.fullscreen())

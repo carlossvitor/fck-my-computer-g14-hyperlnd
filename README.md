@@ -31,7 +31,8 @@ Folio original. A opção HDMI precisa do modo Standard/Hybrid do Shiftray.
 - Shiftray inicia recolhido na bandeja do Folio, ao lado do Bluetooth quando
   esse ícone estiver disponível. Clique no ícone para abrir o painel flutuante
   no canto superior direito, abaixo da barra.
-- Win+T abre uma visão geral das janelas com prévias ao vivo pelo Hymission.
+- Win+T abre uma visão geral das janelas de todas as áreas de trabalho, com
+  prévias ao vivo pelo Hymission.
 - Menu, Pomodoro e notas/tarefas da cópia atual do Folio. A variável do cofre
   Obsidian é copiada da unidade de serviço existente.
 - Ferramenta de captura do Glyph em processo separado, sem a barra nem o

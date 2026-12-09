@@ -39,7 +39,7 @@ incluídos depois do arquivo principal, que substituem alguns padrões.
 | Teclas de áudio/mídia/brilho | PipeWire, playerctl, brilho AMD | Igual |
 | Teclas ASUS/Shiftray | Aura, brilho do teclado, Shiftray | Igual |
 | Win+A / Win+Shift+A | Foco no contêiner pai/filho | Sem equivalente direto no Dwindle |
-| Win+T | swov, visão geral das janelas | Hymission, visão geral com prévias das janelas |
+| Win+T | swov, visão geral das janelas | Hymission, janelas de todas as áreas de trabalho |
 
 Os atalhos adicionais do piloto vindos do exemplo Glyph não substituem os
 acima: Win+W abre Helium, Ctrl+Q também fecha a janela, Win+vírgula alterna
