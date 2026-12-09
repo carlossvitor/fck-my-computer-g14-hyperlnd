@@ -24,7 +24,7 @@ if [[ "$mode" == "--full" ]]; then
         echo "A base do Folio não está em ~/.config/quickshell/folio." >&2
         exit 1
     }
-    for tool in qs hyprctl hyprpm python3 grim vips wl-copy xdg-user-dir busctl; do
+    for tool in qs hyprctl python3 grim vips wl-copy xdg-user-dir busctl; do
         command -v "$tool" >/dev/null || { echo "Falta o programa: $tool" >&2; exit 1; }
     done
     for file in "$HOME/.config/hypr/bindings.lua" "$HOME/.config/hypr/looknfeel.lua" "$HOME/.config/hypr/autostart.lua"; do
