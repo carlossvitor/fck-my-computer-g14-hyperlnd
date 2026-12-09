@@ -84,10 +84,27 @@ permanecem; Super+Ctrl+T continua abrindo o seletor de temas. Os atalhos que
 chamam programas externos, como Helium, 1Password e os scripts ASUS do G14,
 dependem de eles estarem instalados nessa máquina. `--with-bar` não modifica
 atalhos; execute o modo completo para aplicar o mapa do piloto. Os atalhos de
-launcher, clipboard, ajuda, bloqueio e energia voltam aos controles do Omarchy
-quando a barra Folio não está em execução. O instalador também remove os
+launcher em Super+Tab, ajuda, bloqueio e energia voltam aos controles do Omarchy
+quando a barra Folio não está em execução. Super+Espaço sempre abre o menu do
+Omarchy; Super+Shift+V abre o histórico da área de transferência do Omarchy.
+O instalador também remove os
 atalhos padrão ligados a códigos físicos das teclas 1–0, `-`, crase e `/`,
 que de outra forma poderiam disparar junto com os atalhos Folio.
+
+## Teclado US Internacional
+
+Se `input.lua` mostra `error loading module 'hypr.input'` depois de editar o
+exemplo comentado do Omarchy, use este script do repositório para gravar uma
+configuração mínima de **US Internacional com teclas mortas**:
+
+```bash
+bash "$HOME/Downloads/folio-omarchy-github/omarchy/keyboard-us-intl.sh"
+```
+
+Ele salva o `input.lua` anterior em `~/.local/state/folio-omarchy/backups/`,
+substitui as opções pessoais de entrada do arquivo e recarrega o Hyprland.
+Confira que `hyprctl configerrors` não mostra erros e que a variante exibida é
+`intl`. Teste apóstrofo seguido de `a`: o resultado deve ser `á`.
 
 O instalador guarda cópias dos arquivos que modifica em
 `~/.local/state/folio-omarchy/backups/`. Ele não altera a sessão Hyprland G14
