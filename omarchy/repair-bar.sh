@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+target="$HOME/.config/systemd/user"
+[[ -x "$HOME/.config/omarchy/folio/theme-bar.sh" ]] || {
+    echo "Instale a barra Folio antes de executar este reparo." >&2
+    exit 1
+}
+install -d "$target"
+install -m 0644 "$script_dir/folio-bar-reconcile.service" "$target/folio-bar-reconcile.service"
+install -m 0644 "$script_dir/folio-bar-reconcile.timer" "$target/folio-bar-reconcile.timer"
+systemctl --user daemon-reload
+systemctl --user enable --now folio-bar-reconcile.timer
+"$HOME/.config/omarchy/folio/theme-bar.sh"
+echo "Barra Folio sincronizada com o shell do Omarchy."
