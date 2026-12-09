@@ -14,8 +14,7 @@ Hyprland do G14. O Shiftray, quando instalado, inicia recolhido na bandeja.
 
 ## Requisitos
 
-- Para instalar só o tema: Omarchy, `git` e GitHub CLI (`gh`) autenticado na
-  conta com acesso ao repositório privado.
+- Para instalar só o tema: Omarchy e `git`.
 - Para o modo completo: Omarchy com configuração Hyprland em Lua
   (`~/.config/hypr/*.lua`).
 - Para o modo completo: o Folio original em `~/.config/quickshell/folio`, com
@@ -28,14 +27,11 @@ Hyprland do G14. O Shiftray, quando instalado, inicia recolhido na bandeja.
 ## Instalar o tema a partir do GitHub
 
 Na sessão Omarchy, estes comandos baixam o repositório privado e instalam
-somente o tema. Não exigem o ZIP nem a instalação anterior do Folio. Como o
-repositório é privado, entre na conta `carlossvitor` pelo GitHub CLI antes de
-clonar. Uma senha digitada no prompt do `git clone` não autentica no GitHub.
-O clone abaixo ignora a configuração local que troca URLs HTTPS por SSH.
+somente o tema. Não exigem o ZIP, uma conta GitHub nem a instalação anterior
+do Folio. O clone ignora a configuração local que troca URLs HTTPS por SSH.
 
 ```bash
-gh auth login --hostname github.com --git-protocol https --web
-GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 gh repo clone carlossvitor/fck-my-computer-g14-hyperlnd "$HOME/Downloads/folio-omarchy-github"
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git clone https://github.com/carlossvitor/fck-my-computer-g14-hyperlnd.git "$HOME/Downloads/folio-omarchy-github"
 bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only
 ```
 
@@ -43,7 +39,7 @@ Depois, pressione **Super+Ctrl+T**: **Folio** aparece na lista de temas do
 Omarchy. Para atualizar o tema após mudanças no GitHub:
 
 ```bash
-GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -c 'credential.helper=!gh auth git-credential' -C "$HOME/Downloads/folio-omarchy-github" pull --ff-only
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C "$HOME/Downloads/folio-omarchy-github" pull --ff-only
 bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only
 ```
 

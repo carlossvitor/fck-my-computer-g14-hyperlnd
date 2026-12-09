@@ -63,10 +63,11 @@ estejam instalados no G14.
 
 ## Instalação para teste
 
-Clone este repositório privado no G14 e execute, sem sudo antes do comando:
+Clone este repositório no G14 e execute, sem sudo antes do comando. A variável
+de ambiente evita que a configuração local do Git troque HTTPS por SSH:
 
 ```fish
-git clone https://github.com/carlossvitor/fck-my-computer-g14-hyperlnd.git ~/Downloads/fck-my-computer-g14-hyperlnd
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git clone https://github.com/carlossvitor/fck-my-computer-g14-hyperlnd.git ~/Downloads/fck-my-computer-g14-hyperlnd
 bash ~/Downloads/fck-my-computer-g14-hyperlnd/install.sh
 ```
 
