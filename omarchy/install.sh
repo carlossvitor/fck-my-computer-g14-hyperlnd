@@ -79,7 +79,7 @@ install -m 0644 "$script_dir/folio-omarchy.service" "$unit"
 install -m 0755 "$script_dir/theme-bar.sh" "$HOME/.config/omarchy/folio/theme-bar.sh"
 install -m 0755 "$script_dir/folio-menu.sh" "$HOME/.config/omarchy/folio/menu.sh"
 install -m 0755 "$script_dir/folio-bar-resync.sh" "$HOME/.config/omarchy/folio/bar-resync.sh"
-for name in folio-bar-resync.path folio-bar-resync.service; do
+for name in folio-bar-resync.path folio-bar-resync.service folio-bar-reconcile.timer folio-bar-reconcile.service; do
     target="$HOME/.config/systemd/user/$name"
     if [[ -f "$target" ]]; then cp -p -- "$target" "$backup/$name"; fi
     install -m 0644 "$script_dir/$name" "$target"
@@ -94,6 +94,7 @@ install -m 0755 "$script_dir/theme-set-hook.sh" "$boot_hook"
 systemctl --user daemon-reload
 systemctl --user enable folio-bar-resync.path
 systemctl --user restart folio-bar-resync.path
+systemctl --user enable --now folio-bar-reconcile.timer
 rm -f -- "$HOME/.local/state/folio-omarchy/bar-failed-boot"
 if [[ "$mode" == "--with-bar" ]]; then
     omarchy theme set folio

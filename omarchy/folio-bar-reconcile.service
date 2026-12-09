@@ -1,0 +1,6 @@
+[Unit]
+Description=Keep the Omarchy bar hidden while Folio is selected
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/omarchy/folio/theme-bar.sh

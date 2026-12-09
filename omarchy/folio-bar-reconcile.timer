@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Folio bar after Omarchy shell restarts
+
+[Timer]
+OnStartupSec=5s
+OnUnitInactiveSec=5s
+Unit=folio-bar-reconcile.service
+
+[Install]
+WantedBy=timers.target
