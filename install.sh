@@ -53,4 +53,5 @@ systemctl --user daemon-reload
 sudo install -m 0644 "$script_dir/g14-hypr-amd.desktop" "$script_dir/g14-hypr-hdmi.desktop" /usr/share/wayland-sessions/
 echo "Sessões de teste instaladas. O SwayFX e o Folio original continuam disponíveis."
 echo "Escolha Hyprland G14 (AMD), ou Hyprland G14 (HDMI) com Standard/Hybrid."
+echo "Após entrar no Hyprland, execute update.sh para instalar a visão geral Win+T."
 echo "Cópia anterior, se existia: $backup"

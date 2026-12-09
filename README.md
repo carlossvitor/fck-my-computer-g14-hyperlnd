@@ -31,6 +31,7 @@ Folio original. A opção HDMI precisa do modo Standard/Hybrid do Shiftray.
 - Shiftray inicia recolhido na bandeja do Folio, ao lado do Bluetooth quando
   esse ícone estiver disponível. Clique no ícone para abrir o painel flutuante
   no canto superior direito, abaixo da barra.
+- Win+T abre uma visão geral das janelas com prévias ao vivo pelo Hymission.
 - Menu, Pomodoro e notas/tarefas da cópia atual do Folio. A variável do cofre
   Obsidian é copiada da unidade de serviço existente.
 - Ferramenta de captura do Glyph em processo separado, sem a barra nem o
@@ -65,6 +66,11 @@ Se o piloto anterior já está instalado, execute o atualizador:
 ```fish
 bash ~/Downloads/fck-my-computer-g14-hyperlnd/update.sh
 ```
+
+Na sessão Hyprland, o atualizador instala e habilita o Hymission com `hyprpm`.
+Esse plugin é compilado para a versão do Hyprland instalada no G14. Se a
+compilação falhar, o atualizador mostra o comando para tentar novamente após
+corrigir a dependência indicada pelo `hyprpm`.
 
 Ele atualiza os atalhos, o efeito de foco, a captura Glyph e a inicialização da
 sessão. Saia e entre novamente para iniciar o Shiftray na bandeja. A captura exige

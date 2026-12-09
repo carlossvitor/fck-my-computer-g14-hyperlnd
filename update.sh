@@ -73,5 +73,10 @@ if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
         exit 1
     fi
 fi
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    if ! bash "$script_dir/install-overview.sh"; then
+        echo "A visão geral ainda precisa ser instalada. Rode: bash $script_dir/install-overview.sh" >&2
+    fi
+fi
 echo "Configuração atualizada. Saia e entre novamente para iniciar o Shiftray na bandeja."
 echo "Backup: $backup"
