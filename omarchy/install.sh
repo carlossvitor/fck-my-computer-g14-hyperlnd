@@ -77,6 +77,13 @@ unit="$HOME/.config/systemd/user/folio-omarchy.service"
 if [[ -f "$unit" ]]; then cp -p -- "$unit" "$backup/folio-omarchy.service"; fi
 install -m 0644 "$script_dir/folio-omarchy.service" "$unit"
 install -m 0755 "$script_dir/theme-bar.sh" "$HOME/.config/omarchy/folio/theme-bar.sh"
+install -m 0755 "$script_dir/folio-menu.sh" "$HOME/.config/omarchy/folio/menu.sh"
+install -m 0755 "$script_dir/folio-bar-resync.sh" "$HOME/.config/omarchy/folio/bar-resync.sh"
+for name in folio-bar-resync.path folio-bar-resync.service; do
+    target="$HOME/.config/systemd/user/$name"
+    if [[ -f "$target" ]]; then cp -p -- "$target" "$backup/$name"; fi
+    install -m 0644 "$script_dir/$name" "$target"
+done
 hook="$HOME/.config/omarchy/hooks/theme-set.d/folio-bar"
 if [[ -f "$hook" ]]; then cp -p -- "$hook" "$backup/folio-bar-hook"; fi
 install -m 0755 "$script_dir/theme-set-hook.sh" "$hook"
@@ -85,6 +92,8 @@ if [[ -f "$boot_hook" ]]; then cp -p -- "$boot_hook" "$backup/folio-bar-post-boo
 install -m 0755 "$script_dir/theme-set-hook.sh" "$boot_hook"
 
 systemctl --user daemon-reload
+systemctl --user enable folio-bar-resync.path
+systemctl --user restart folio-bar-resync.path
 if [[ "$mode" == "--with-bar" ]]; then
     omarchy theme set folio
     bash "$HOME/.config/omarchy/folio/theme-bar.sh"

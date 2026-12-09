@@ -1,0 +1,11 @@
+[Unit]
+Description=Watch Omarchy bar and monitor state for Folio
+
+[Path]
+PathChanged=%h/.config/hypr/monitors.lua
+PathChanged=%h/.config/hypr
+PathChanged=%h/.local/state/omarchy/toggles
+Unit=folio-bar-resync.service
+
+[Install]
+WantedBy=default.target

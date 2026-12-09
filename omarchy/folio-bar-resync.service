@@ -1,0 +1,6 @@
+[Unit]
+Description=Restore Folio bar after Omarchy monitor changes
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/omarchy/folio/bar-resync.sh

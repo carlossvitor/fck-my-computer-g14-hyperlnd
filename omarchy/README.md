@@ -54,6 +54,9 @@ Omarchy continuam funcionando. A troca da barra usa os ganchos `theme-set` e
 teclado do Hyprland.
 O script oculta a barra original antes de iniciar a Folio e sincroniza o estado
 de visibilidade mesmo se o shell do Omarchy reiniciar durante a troca de tema.
+Mudanças na configuração dos monitores ou na visibilidade da barra também
+acionam uma nova sincronização, para a barra original não reaparecer após
+ajustes de escala ou resolução.
 
 Na barra Folio, clicar em **WI-FI** abre o painel de rede do Omarchy; clicar
 em **bat** abre o painel de energia do Omarchy. O estado exibido na barra vem
@@ -73,10 +76,18 @@ bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh"
 O repositório público contém a base da barra Folio necessária para essa
 instalação. O arquivo pessoal `who.json` da instalação original não é publicado.
 
-O modo completo substitui os atalhos padrões do Omarchy: Win+T (flutuar
-janela), Print, Win+S e Win+Shift+S. Win+T passa a abrir a visão geral; os
-atalhos de captura passam
-a abrir o Glyph. Os outros atalhos do Omarchy permanecem.
+O modo completo aplica os atalhos do piloto Hyprland documentados em
+[`BINDINGS.md`](../BINDINGS.md) sobre os padrões do Omarchy. Inclui launcher
+Folio, Helium, Dolphin, janelas, áreas de trabalho, grupos, Glyph, Hymission,
+teclas de mídia e atalhos ASUS. Atalhos do Omarchy sem equivalente no piloto
+permanecem; Super+Ctrl+T continua abrindo o seletor de temas. Os atalhos que
+chamam programas externos, como Helium, 1Password e os scripts ASUS do G14,
+dependem de eles estarem instalados nessa máquina. `--with-bar` não modifica
+atalhos; execute o modo completo para aplicar o mapa do piloto. Os atalhos de
+launcher, clipboard, ajuda, bloqueio e energia voltam aos controles do Omarchy
+quando a barra Folio não está em execução. O instalador também remove os
+atalhos padrão ligados a códigos físicos das teclas 1–0, `-`, crase e `/`,
+que de outra forma poderiam disparar junto com os atalhos Folio.
 
 O instalador guarda cópias dos arquivos que modifica em
 `~/.local/state/folio-omarchy/backups/`. Ele não altera a sessão Hyprland G14
