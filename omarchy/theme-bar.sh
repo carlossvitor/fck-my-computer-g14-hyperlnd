@@ -14,14 +14,21 @@ flock 9
 # that is active now, rather than the hook's possibly stale argument.
 theme_name=$(cat "$theme_name_file" 2>/dev/null || true)
 if [[ "$theme_name" == "folio" ]]; then
-    systemctl --user start folio-omarchy.service
-    if ! systemctl --user is-active --quiet folio-omarchy.service; then
+    if [[ ! -e "$bar_off" ]]; then
+        touch "$bar_was_visible"
+    fi
+    # Hide the stock bar before Folio appears. Repeat the command even when the
+    # flag exists, so Omarchy's shell re-reads it after a theme/shell restart.
+    omarchy toggle bar on
+    if ! systemctl --user start folio-omarchy.service ||
+       ! systemctl --user is-active --quiet folio-omarchy.service; then
+        systemctl --user stop folio-omarchy.service || true
+        if [[ -e "$bar_was_visible" ]]; then
+            omarchy toggle bar off
+            rm -f -- "$bar_was_visible"
+        fi
         echo "A barra Folio não iniciou; a barra Omarchy continua disponível." >&2
         exit 1
-    fi
-    if [[ ! -e "$bar_off" ]]; then
-        omarchy toggle bar on
-        touch "$bar_was_visible"
     fi
 else
     systemctl --user stop folio-omarchy.service || true

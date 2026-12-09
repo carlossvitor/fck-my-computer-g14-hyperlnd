@@ -52,6 +52,8 @@ a barra do Omarchy. O menu, os painéis, as notificações e a tela de bloqueio 
 Omarchy continuam funcionando. A troca da barra usa os ganchos `theme-set` e
 `post-boot` do Omarchy. Essa opção não altera os atalhos nem a configuração de
 teclado do Hyprland.
+O script oculta a barra original antes de iniciar a Folio e sincroniza o estado
+de visibilidade mesmo se o shell do Omarchy reiniciar durante a troca de tema.
 
 Na barra Folio, clicar em **WI-FI** abre o painel de rede do Omarchy; clicar
 em **bat** abre o painel de energia do Omarchy. O estado exibido na barra vem
