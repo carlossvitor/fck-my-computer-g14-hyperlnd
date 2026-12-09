@@ -56,6 +56,7 @@ config_dir="$HOME/.config/quickshell"
 folio_dest="$config_dir/folio-omarchy"
 install -d "$config_dir" "$HOME/.config/systemd/user" "$HOME/.config/omarchy/folio" \
     "$HOME/.config/omarchy/hooks/theme-set.d" "$HOME/.config/omarchy/hooks/post-boot.d"
+systemctl --user stop folio-omarchy.service 2>/dev/null || true
 if [[ -e "$folio_dest" ]]; then mv -- "$folio_dest" "$backup/folio-omarchy"; fi
 cp -a -- "$script_dir/folio-base" "$folio_dest"
 for shader in "$folio_dest"/*.qsb.b64; do

@@ -6,7 +6,8 @@ escuro pontilhado e aplica a paleta à barra, menus, terminal e demais programas
 que o Omarchy já colore.
 
 O modo completo também instala a base Folio incluída neste repositório em um
-processo Quickshell separado, inicia a captura do Glyph e instala a visão geral Hymission
+processo Quickshell separado, inicia a captura do Glyph e instala a visão geral
+Hymission
 em Win+T, com a faixa lateral para arrastar janelas entre workspaces. A barra
 do Omarchy fica oculta, mas seus menus, painéis, notificações e bloqueio
 continuam ativos. Os espaços de 14/6 px e o foco pelo mouse acompanham o piloto
@@ -23,40 +24,37 @@ Hyprland do G14. O Shiftray, quando instalado, inicia recolhido na bandeja.
   `wl-copy` e `xdg-user-dir`. O instalador do Hymission usa `sudo pacman` para
   `hyprpm` e `gtk4-layer-shell`, se necessário.
 
-## Instalar o tema a partir do GitHub
+## Instalar o tema e a barra a partir do GitHub
 
-Na sessão Omarchy, estes comandos baixam o repositório público e instalam
-somente o tema. Não exigem o ZIP, uma conta GitHub nem a instalação anterior
-do Folio. O clone ignora a configuração local que troca URLs HTTPS por SSH.
+Na sessão Omarchy, estes comandos baixam o repositório público e instalam o
+tema com a barra Folio. Não exigem o ZIP, uma conta GitHub nem a instalação
+anterior do Folio. O clone ignora a configuração local que troca URLs HTTPS
+por SSH.
 
 ```bash
 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git clone https://github.com/carlossvitor/fck-my-computer-g14-hyperlnd.git "$HOME/Downloads/folio-omarchy-github"
-bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only
-```
-
-Depois, pressione **Super+Ctrl+T**: **Folio** aparece na lista de temas do
-Omarchy. O modo `--theme-only` troca as cores e o fundo; a barra continua a do
-Omarchy. Para atualizar o tema após mudanças no GitHub:
-
-```bash
-GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C "$HOME/Downloads/folio-omarchy-github" pull --ff-only
-bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only
-```
-
-## Trocar também a barra ao escolher o tema
-
-Instale a integração da barra uma vez pelo mesmo clone:
-
-```bash
 bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --with-bar
 ```
 
-Depois disso, escolher **Folio** em Super+Ctrl+T inicia a barra Folio e oculta
+Depois, pressione **Super+Ctrl+T**: **Folio** aparece na lista de temas do
+Omarchy. Para atualizar após mudanças no GitHub:
+
+```bash
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C "$HOME/Downloads/folio-omarchy-github" pull --ff-only
+bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --with-bar
+```
+
+## Como a troca funciona
+
+Escolher **Folio** em Super+Ctrl+T inicia a barra Folio e oculta
 somente a barra do Omarchy. Escolher outro tema encerra a barra Folio e restaura
 a barra do Omarchy. O menu, os painéis, as notificações e a tela de bloqueio do
 Omarchy continuam funcionando. A troca da barra usa os ganchos `theme-set` e
 `post-boot` do Omarchy. Essa opção não altera os atalhos nem a configuração de
 teclado do Hyprland.
+
+Para instalar só as cores e o fundo, mantendo a barra Omarchy, use
+`bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only`.
 
 Para instalar também a captura Glyph e a visão geral Win+T do piloto, use o
 modo completo:
@@ -69,7 +67,8 @@ O repositório público contém a base da barra Folio necessária para essa
 instalação. O arquivo pessoal `who.json` da instalação original não é publicado.
 
 O modo completo substitui os atalhos padrões do Omarchy: Win+T (flutuar
-janela), Print, Win+S e Win+Shift+S. Win+T passa a abrir a visão geral; os atalhos de captura passam
+janela), Print, Win+S e Win+Shift+S. Win+T passa a abrir a visão geral; os
+atalhos de captura passam
 a abrir o Glyph. Os outros atalhos do Omarchy permanecem.
 
 O instalador guarda cópias dos arquivos que modifica em

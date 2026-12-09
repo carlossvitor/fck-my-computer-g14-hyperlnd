@@ -3,14 +3,15 @@
 ## Omarchy
 
 Há agora um [tema Folio para Omarchy](omarchy/README.md), com a base da barra
-incluída e instaladores separados para a barra Folio, captura Glyph e visão geral Win+T. Use o instalador
+incluída e instaladores separados para a barra Folio, captura Glyph e visão
+geral Win+T. Use o instalador
 em `omarchy/install.sh` somente dentro de uma sessão Omarchy; a sessão piloto
 Hyprland descrita abaixo continua independente.
 
 Este repositório reúne a configuração Hyprland, as adaptações do Folio e a
 captura de tela do Glyph que Carlos testou no G14. A base do Folio e as demais
 configurações originais estão no repositório privado
-`carlossvitor/fckmycomputer-g14`. O instalador copia o Folio já presente em
+`carlossvitor/fckmycomputer-g14`. O instalador da sessão piloto copia o Folio já presente em
 `~/.config/quickshell/folio`; portanto, este pacote ainda depende dessa
 instalação para funcionar.
 
