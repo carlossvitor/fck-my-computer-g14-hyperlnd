@@ -28,22 +28,23 @@ Hyprland do G14. O Shiftray, quando instalado, inicia recolhido na bandeja.
 ## Instalar o tema a partir do GitHub
 
 Na sessão Omarchy, estes comandos baixam o repositório privado e instalam
-somente o tema. Não exigem o ZIP nem a instalação anterior do Folio. Se o
-`gh` ainda não estiver autenticado, rode
-`gh auth login --hostname github.com --git-protocol https --web`.
-O clone ignora a configuração local que troca URLs HTTPS do GitHub por SSH.
+somente o tema. Não exigem o ZIP nem a instalação anterior do Folio. Como o
+repositório é privado, entre na conta `carlossvitor` pelo GitHub CLI antes de
+clonar. Uma senha digitada no prompt do `git clone` não autentica no GitHub.
+O clone abaixo ignora a configuração local que troca URLs HTTPS por SSH.
 
 ```bash
-GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -c 'credential.helper=!gh auth git-credential' clone https://github.com/carlossvitor/fck-my-computer-g14-hyperlnd.git "$HOME/Downloads/fck-my-computer-g14-hyperlnd"
-bash "$HOME/Downloads/fck-my-computer-g14-hyperlnd/omarchy/install.sh" --theme-only
+gh auth login --hostname github.com --git-protocol https --web
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 gh repo clone carlossvitor/fck-my-computer-g14-hyperlnd "$HOME/Downloads/folio-omarchy-github"
+bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only
 ```
 
-Depois, **Folio** aparece no seletor de temas do Omarchy. Para atualizar o
-tema após mudanças no GitHub:
+Depois, pressione **Super+Ctrl+T**: **Folio** aparece na lista de temas do
+Omarchy. Para atualizar o tema após mudanças no GitHub:
 
 ```bash
-GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -c 'credential.helper=!gh auth git-credential' -C "$HOME/Downloads/fck-my-computer-g14-hyperlnd" pull --ff-only
-bash "$HOME/Downloads/fck-my-computer-g14-hyperlnd/omarchy/install.sh" --theme-only
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -c 'credential.helper=!gh auth git-credential' -C "$HOME/Downloads/folio-omarchy-github" pull --ff-only
+bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --theme-only
 ```
 
 ## Instalação completa no G14 já configurado
@@ -52,7 +53,7 @@ Se a base original do Folio já estiver em `~/.config/quickshell/folio`, o mesmo
 clone também permite instalar a barra, o Glyph e a visão geral:
 
 ```bash
-bash "$HOME/Downloads/fck-my-computer-g14-hyperlnd/omarchy/install.sh"
+bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh"
 ```
 
 O modo completo substitui os atalhos padrões do Omarchy: Win+T (flutuar
