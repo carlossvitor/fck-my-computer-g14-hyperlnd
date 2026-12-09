@@ -14,7 +14,10 @@ Hyprland do G14. O Shiftray, quando instalado, inicia recolhido na bandeja.
 
 ## Requisitos
 
-- Omarchy com configuração Hyprland em Lua (`~/.config/hypr/*.lua`).
+- Para instalar só o tema: Omarchy, `git` e GitHub CLI (`gh`) autenticado na
+  conta com acesso ao repositório privado.
+- Para o modo completo: Omarchy com configuração Hyprland em Lua
+  (`~/.config/hypr/*.lua`).
 - Para o modo completo: o Folio original em `~/.config/quickshell/folio`, com
   `shell.qml`; sessão Omarchy/Hyprland aberta; `qs`, `hyprpm`, `grim`, `vips`,
   `wl-copy` e `xdg-user-dir`. O instalador do Hymission usa `sudo pacman` para
@@ -25,9 +28,9 @@ Hyprland do G14. O Shiftray, quando instalado, inicia recolhido na bandeja.
 ## Instalar o tema a partir do GitHub
 
 Na sessão Omarchy, estes comandos baixam o repositório privado e instalam
-somente o tema. Não exigem o ZIP nem a instalação anterior do Folio. O `gh`
-precisa estar autenticado na conta com acesso ao repositório. Se ainda não
-estiver, rode `gh auth login --hostname github.com --git-protocol https --web`.
+somente o tema. Não exigem o ZIP nem a instalação anterior do Folio. Se o
+`gh` ainda não estiver autenticado, rode
+`gh auth login --hostname github.com --git-protocol https --web`.
 O clone ignora a configuração local que troca URLs HTTPS do GitHub por SSH.
 
 ```bash
@@ -52,8 +55,8 @@ clone também permite instalar a barra, o Glyph e a visão geral:
 bash "$HOME/Downloads/fck-my-computer-g14-hyperlnd/omarchy/install.sh"
 ```
 
-O modo completo substitui os atalhos padrões do Omarchy: Win+T (flutuar janela), Print, Win+S
-e Win+Shift+S. Win+T passa a abrir a visão geral; os atalhos de captura passam
+O modo completo substitui os atalhos padrões do Omarchy: Win+T (flutuar
+janela), Print, Win+S e Win+Shift+S. Win+T passa a abrir a visão geral; os atalhos de captura passam
 a abrir o Glyph. Os outros atalhos do Omarchy permanecem.
 
 O instalador guarda cópias dos arquivos que modifica em
@@ -69,10 +72,11 @@ systemctl --user status folio-omarchy.service glyph-shot-omarchy.service --no-pa
 ## Verificação
 
 1. Escolha **Folio** no seletor e confira o fundo e as cores.
-2. Somente no modo completo, pressione Win+T com duas janelas abertas; arraste uma prévia para outra
-   área na faixa lateral.
-3. Pressione Print e faça uma captura pelo Glyph.
-4. Confirme a barra Folio e o Shiftray ao lado dos ícones de bandeja.
+2. Somente no modo completo, pressione Win+T com duas janelas abertas; arraste
+   uma prévia para outra área na faixa lateral.
+3. No modo completo, pressione Print e faça uma captura pelo Glyph.
+4. No modo completo, confirme a barra Folio e o Shiftray ao lado dos ícones
+   de bandeja.
 
 O código foi conferido fora de uma sessão Omarchy. O resultado da barra,
 captura e atalhos ainda precisa ser confirmado no G14 com Omarchy instalado.
