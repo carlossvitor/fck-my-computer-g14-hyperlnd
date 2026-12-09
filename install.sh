@@ -27,7 +27,7 @@ base64 -d "$script_dir/glyph-shot/components/shaders/dots.frag.qsb.b64" > "$HOME
 install -m 0644 "$script_dir/overrides/Theme.qml" "$HOME/.config/quickshell/folio-hypr/Theme.qml"
 install -m 0644 "$script_dir/overrides/RingState.qml" "$HOME/.config/quickshell/folio-hypr/RingState.qml"
 install -m 0644 "$script_dir/overrides/FolioPowerMenu.qml" "$HOME/.config/quickshell/folio-hypr/FolioPowerMenu.qml"
-for name in Desktop Dress System; do
+for name in Desktop Dress System Tray; do
     install -m 0644 "$script_dir/overrides/platform/$name.qml" "$HOME/.config/quickshell/folio-hypr/platform/$name.qml"
 done
 

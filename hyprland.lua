@@ -38,8 +38,15 @@ hl.config({
 -- Kitty may request maximization at startup. Keep it in the tiled layout.
 hl.window_rule({ match = { class = "kitty" }, tile = true, suppress_event = "maximize" })
 
+-- Place only the main Shiftray panel below the Folio status area.
+hl.window_rule({
+    match = { class = "shiftray", initial_title = "Shiftray" },
+    float = true,
+    move = { "monitor_w-window_w-18", 50 },
+})
+
 hl.on("hyprland.start", function()
-    hl.exec_cmd("sh " .. os.getenv("HOME") .. "/.config/hypr/g14/start.sh")
+    hl.exec_cmd("bash " .. os.getenv("HOME") .. "/.config/hypr/g14/start.sh")
 end)
 
 local function cmd(command)

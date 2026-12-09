@@ -28,6 +28,9 @@ Folio original. A opção HDMI precisa do modo Standard/Hybrid do Shiftray.
   Win+Enter abre Kitty no mosaico, dividindo a área com as outras janelas.
 - Cópia separada do Folio, com adaptadores Hyprland para janelas, áreas de
   trabalho, escala, saída da sessão e menu de energia.
+- Shiftray inicia recolhido na bandeja do Folio, ao lado do Bluetooth quando
+  esse ícone estiver disponível. Clique no ícone para abrir o painel flutuante
+  no canto superior direito, abaixo da barra.
 - Menu, Pomodoro e notas/tarefas da cópia atual do Folio. A variável do cofre
   Obsidian é copiada da unidade de serviço existente.
 - Ferramenta de captura do Glyph em processo separado, sem a barra nem o
@@ -63,8 +66,9 @@ Se o piloto anterior já está instalado, execute o atualizador:
 bash ~/Downloads/fck-my-computer-g14-hyperlnd/update.sh
 ```
 
-Ele atualiza os atalhos, o efeito de foco, a captura Glyph e a forma de iniciar o Hyprland. Saia e entre de novo
-para limpar o aviso de inicialização. A captura exige `grim`, `vips`, `wl-copy`
+Ele atualiza os atalhos, o efeito de foco, a captura Glyph e a inicialização da
+sessão. Saia e entre novamente para iniciar o Shiftray na bandeja. A captura exige
+`grim`, `vips`, `wl-copy`
 e `xdg-user-dir`; o atualizador informa se algum estiver ausente.
 
 Saia da sessão e escolha `Hyprland G14 (AMD)` no SDDM. Para HDMI, use

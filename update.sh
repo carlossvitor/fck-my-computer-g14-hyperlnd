@@ -4,11 +4,12 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 config="$HOME/.config/hypr/g14/hyprland.lua"
 session="$HOME/.local/bin/g14-hypr-session"
 desktop="$HOME/.config/quickshell/folio-hypr/platform/Desktop.qml"
+tray="$HOME/.config/quickshell/folio-hypr/platform/Tray.qml"
 ring="$HOME/.config/quickshell/folio-hypr/RingState.qml"
 start="$HOME/.config/hypr/g14/start.sh"
 shot="$HOME/.config/quickshell/glyph-shot"
 shot_service="$HOME/.config/systemd/user/glyph-shot-hypr.service"
-[[ -f "$config" && -f "$session" && -f "$desktop" && -f "$ring" && -f "$start" ]] || {
+[[ -f "$config" && -f "$session" && -f "$desktop" && -f "$tray" && -f "$ring" && -f "$start" ]] || {
     echo "Sessão piloto não instalada. Execute install.sh primeiro." >&2
     exit 1
 }
@@ -24,6 +25,7 @@ mkdir -p "$backup"
 cp -p -- "$config" "$backup/hyprland.lua"
 cp -p -- "$session" "$backup/g14-hypr-session"
 cp -p -- "$desktop" "$backup/Desktop.qml"
+cp -p -- "$tray" "$backup/Tray.qml"
 cp -p -- "$ring" "$backup/RingState.qml"
 cp -p -- "$start" "$backup/start.sh"
 if [[ -d "$shot" ]]; then mv -- "$shot" "$backup/glyph-shot"; fi
@@ -48,10 +50,12 @@ if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
     fi
     hyprctl configerrors
 fi
+install -m 0644 "$script_dir/overrides/platform/Tray.qml" "$tray"
 if systemctl --user is-active --quiet desktop-shell-hypr.service; then
     if ! systemctl --user restart desktop-shell-hypr.service; then
         cp -p -- "$backup/Desktop.qml" "$desktop"
         cp -p -- "$backup/RingState.qml" "$ring"
+        cp -p -- "$backup/Tray.qml" "$tray"
         systemctl --user restart desktop-shell-hypr.service || true
         echo "Folio anterior restaurado. Backup: $backup" >&2
         exit 1
@@ -69,5 +73,5 @@ if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
         exit 1
     fi
 fi
-echo "Atalhos e captura Glyph atualizados. Saia e entre novamente para remover o aviso de inicialização."
+echo "Configuração atualizada. Saia e entre novamente para iniciar o Shiftray na bandeja."
 echo "Backup: $backup"
