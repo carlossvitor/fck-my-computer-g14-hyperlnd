@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mode=${1:-amd}
+amd=
+nvidia=
+for card in /sys/class/drm/card[0-9]*; do
+    [[ "$card" =~ /card[0-9]+$ ]] || continue
+    driver=$(readlink -f "$card/device/driver" 2>/dev/null || true)
+    case "${driver##*/}" in
+        amdgpu) amd="/dev/dri/${card##*/}" ;;
+        nvidia) nvidia="/dev/dri/${card##*/}" ;;
+    esac
+done
+[[ -n "$amd" ]] || { echo "GPU AMD não encontrada." >&2; exit 1; }
+case "$mode" in
+    amd) export AQ_DRM_DEVICES="$amd" ;;
+    hdmi)
+        [[ -n "$nvidia" ]] || { echo "GPU NVIDIA indisponível. Use Standard/Hybrid no Shiftray." >&2; exit 1; }
+        export AQ_DRM_DEVICES="$amd:$nvidia"
+        ;;
+    *) echo "Modo inválido: $mode" >&2; exit 2 ;;
+esac
+export XDG_CURRENT_DESKTOP=Hyprland
+export XDG_SESSION_DESKTOP=Hyprland
+export HYPRLAND_CONFIG="$HOME/.config/hypr/g14/hyprland.lua"
+exec start-hyprland -- --config "$HYPRLAND_CONFIG"

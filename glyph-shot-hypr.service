@@ -1,0 +1,11 @@
+[Unit]
+Description=Glyph screenshot tool for the G14 Hyprland session
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+ExecStart=qs -c glyph-shot --no-duplicate
+Restart=on-failure
+RestartSec=2
