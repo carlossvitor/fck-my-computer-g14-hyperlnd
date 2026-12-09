@@ -1,5 +1,12 @@
 # Hyprland no G14
 
+## Omarchy
+
+Há agora um [tema Folio para Omarchy](omarchy/README.md), com instalador
+separado para a barra Folio, captura Glyph e visão geral Win+T. Use o instalador
+em `omarchy/install.sh` somente dentro de uma sessão Omarchy; a sessão piloto
+Hyprland descrita abaixo continua independente.
+
 Este repositório reúne a configuração Hyprland, as adaptações do Folio e a
 captura de tela do Glyph que Carlos testou no G14. A base do Folio e as demais
 configurações originais estão no repositório privado

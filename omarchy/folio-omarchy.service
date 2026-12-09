@@ -1,0 +1,9 @@
+[Unit]
+Description=Folio shell in Omarchy
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=qs -c folio-omarchy --no-duplicate
+Restart=on-failure
+RestartSec=2
