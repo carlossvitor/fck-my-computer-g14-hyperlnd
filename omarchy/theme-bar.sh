@@ -12,6 +12,15 @@ mkdir -p "$state_dir"
 exec 9>"$state_dir/theme-bar.lock"
 flock 9
 
+# User systemd units need the same Omarchy path as interactive commands.
+# Without it, omarchy-toggle-bar's quiet IPC can report success without
+# asking the running shell to re-read bar-off.
+if [[ -z "${OMARCHY_PATH:-}" && -r /etc/omarchy.conf ]]; then
+    # shellcheck source=/dev/null
+    source /etc/omarchy.conf
+fi
+export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
+
 # A prior theme change may still have a hook running. Always follow the theme
 # that is active now, rather than the hook's possibly stale argument.
 theme_name=$(cat "$theme_name_file" 2>/dev/null || true)
@@ -28,6 +37,7 @@ if [[ "$theme_name" == "folio" ]]; then
     # Hide the stock bar before Folio appears. Repeat the command even when the
     # flag exists, so Omarchy's shell re-reads it after a theme/shell restart.
     omarchy toggle bar on
+    omarchy-shell omarchy.bar syncHidden
     if ! systemctl --user start folio-omarchy.service ||
        ! systemctl --user is-active --quiet folio-omarchy.service; then
         systemctl --user stop folio-omarchy.service || true

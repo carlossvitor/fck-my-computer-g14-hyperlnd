@@ -8,6 +8,7 @@ target="$HOME/.config/systemd/user"
     exit 1
 }
 install -d "$target"
+install -m 0755 "$script_dir/theme-bar.sh" "$HOME/.config/omarchy/folio/theme-bar.sh"
 install -m 0644 "$script_dir/folio-bar-reconcile.service" "$target/folio-bar-reconcile.service"
 install -m 0644 "$script_dir/folio-bar-reconcile.timer" "$target/folio-bar-reconcile.timer"
 systemctl --user daemon-reload
