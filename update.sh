@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+case "${1:-}" in
+    --panels-only) exec bash "$script_dir/scripts/folio-panels.sh" install ;;
+    --restore-panels) exec bash "$script_dir/scripts/folio-panels.sh" restore "${2:-}" ;;
+    "") ;;
+    *) echo "Uso: $0 [--panels-only | --restore-panels DIRETÓRIO]" >&2; exit 2 ;;
+esac
 config="$HOME/.config/hypr/g14/hyprland.lua"
 session="$HOME/.local/bin/g14-hypr-session"
 desktop="$HOME/.config/quickshell/folio-hypr/platform/Desktop.qml"
@@ -17,7 +23,7 @@ command -v start-hyprland >/dev/null || {
     echo "start-hyprland não encontrado no G14." >&2
     exit 1
 }
-for tool in qs grim vips wl-copy xdg-user-dir base64; do
+for tool in qs grim vips wl-copy xdg-user-dir base64 python3 asusctl brightnessctl systemd-run flock; do
     command -v "$tool" >/dev/null || { echo "Falta o programa: $tool" >&2; exit 1; }
 done
 backup="$HOME/.local/state/g14-hypr-migration/update-$(date +%Y%m%d-%H%M%S)"
@@ -76,5 +82,6 @@ fi
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
     bash "$script_dir/install-overview.sh"
 fi
+bash "$script_dir/scripts/folio-panels.sh" install
 echo "Configuração atualizada. Saia e entre novamente para iniciar o Shiftray na bandeja."
 echo "Backup: $backup"

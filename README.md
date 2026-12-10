@@ -108,3 +108,54 @@ journalctl --user -b -u desktop-shell-hypr.service -n 40 --no-pager
 
 A migração só deve substituir a sessão padrão depois desse teste e de portar
 as funções listadas como pendentes.
+
+## Painéis do Folio na sessão G14
+
+Em uma sessão G14 já instalada, inclusive a partir de
+`9c78b4ff78f045b170335ca413e64d8536f4bbd7`, execute como usuário normal:
+
+```bash
+bash update.sh --panels-only
+```
+
+Esse modo atualiza os arquivos dos painéis em `~/.config/quickshell/folio-hypr`
+e reinicia `desktop-shell-hypr.service` se o serviço estiver ativo. Para uma
+instalação nova, `install.sh` já inclui os painéis. A sessão usa Quickshell com
+`Quickshell.Networking`, NetworkManager, UPower, asusctl/asusd, Python 3,
+brightnessctl e Hyprland com configuração Lua. O menu de rede também pode abrir
+`nmtui` no Kitty.
+
+Os painéis seguem os cartões, a tipografia monoespaçada e os controles por
+seção dos [plugins do Omarchy](https://github.com/omacom/omarchy/tree/quattro/shell/plugins/panels),
+com as cores da paleta do Folio usada pelo fastfetch. Os indicadores da barra são textos. Escape e
+clique fora fecham o painel. Tab percorre
+os controles e J/K também avançam ou voltam pelos controles com foco.
+
+- **Wi-Fi** mostra a conexão, tráfego, endereços, DNS e redes próximas. Os
+  seletores de DNS alteram somente a conexão ativa do NetworkManager. O clique
+  direito em uma rede conhecida oferece a opção de esquecê-la. A senha pessoal
+  segue pela API do Quickshell. Redes corporativas podem ser configuradas no
+  editor do NetworkManager.
+- **Bateria** mostra o estado, saúde, capacidade, potência e as últimas amostras
+  de carga desta sessão. A porcentagem aparece na barra. Quando o firmware expõe o limite de
+  carga, o cartão oferece 60%, 80%, 100% e carga única pelo asusd. O perfil de energia é lido do kernel, assim como
+  no Shiftray. As preferências por fonte de alimentação continuam com Shiftray
+  e asusd.
+- **Tela** separa escala, resolução e frequência. O mapa permite selecionar
+  uma tela, girá-la e arrastar a selecionada para reposicioná-la. O brilho da
+  tela interna aparece quando `amdgpu_bl1` está disponível. Confirme as
+  mudanças de imagem em 15 segundos. Fechar o painel solicita a reversão e o
+  temporizador continua mesmo após reiniciar a barra. Mudanças confirmadas
+  valem até recarregar o Hyprland ou sair da sessão. Se o HDMI não aparecer,
+  confira Standard/Hybrid no Shiftray.
+
+O comando de atualização imprime o diretório de backup, com nome
+`~/.local/state/g14-hypr-migration/folio-panels-XXXXXXXX`. Para desfazer, use
+o caminho exato impresso pela atualização que deseja reverter:
+
+```bash
+bash update.sh --restore-panels ~/.local/state/g14-hypr-migration/folio-panels-XXXXXXXX
+```
+
+A reversão restaura os arquivos anteriores, remove os componentes adicionados
+por essa atualização e reinicia a barra se estiver ativa.
