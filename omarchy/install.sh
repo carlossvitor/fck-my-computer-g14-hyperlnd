@@ -24,7 +24,7 @@ if [[ "$mode" != "--theme-only" ]]; then
         echo "A base do Folio não está no clone do GitHub." >&2
         exit 1
     }
-    for tool in qs omarchy-shell flock systemctl sed; do
+    for tool in qs omarchy-shell flock systemctl sed jq; do
         command -v "$tool" >/dev/null || { echo "Falta o programa: $tool" >&2; exit 1; }
     done
 fi
@@ -54,6 +54,11 @@ fi
 
 config_dir="$HOME/.config/quickshell"
 folio_dest="$config_dir/folio-omarchy"
+plugin_dest="$HOME/.config/omarchy/plugins/folio.empty-bar"
+omarchy plugin validate "$script_dir/empty-bar"
+install -d "$plugin_dest"
+install -m 0644 "$script_dir/empty-bar/manifest.json" "$plugin_dest/manifest.json"
+install -m 0644 "$script_dir/empty-bar/Bar.qml" "$plugin_dest/Bar.qml"
 install -d "$config_dir" "$HOME/.config/systemd/user" "$HOME/.config/omarchy/folio" \
     "$HOME/.config/omarchy/hooks/theme-set.d" "$HOME/.config/omarchy/hooks/post-boot.d"
 systemctl --user stop folio-omarchy.service 2>/dev/null || true

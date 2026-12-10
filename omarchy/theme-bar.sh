@@ -5,6 +5,9 @@ state_dir="$HOME/.local/state/folio-omarchy"
 theme_name_file="$HOME/.local/state/omarchy/current/theme.name"
 bar_off="$HOME/.local/state/omarchy/toggles/bar-off"
 bar_was_visible="$state_dir/bar-was-visible"
+previous_bar="$state_dir/previous-bar-id"
+shell_config="$HOME/.config/omarchy/shell.json"
+empty_bar_id="folio.empty-bar"
 failed_boot="$state_dir/bar-failed-boot"
 boot_id=$(cat /proc/sys/kernel/random/boot_id)
 
@@ -13,13 +16,32 @@ exec 9>"$state_dir/theme-bar.lock"
 flock 9
 
 # User systemd units need the same Omarchy path as interactive commands.
-# Without it, omarchy-toggle-bar's quiet IPC can report success without
-# asking the running shell to re-read bar-off.
 if [[ -z "${OMARCHY_PATH:-}" && -r /etc/omarchy.conf ]]; then
     # shellcheck source=/dev/null
     source /etc/omarchy.conf
 fi
 export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
+
+current_bar() {
+    if [[ -f "$shell_config" ]]; then
+        jq -r '.bar.id // "omarchy.bar"' "$shell_config"
+    else
+        printf '%s\n' omarchy.bar
+    fi
+}
+
+restore_previous_bar() {
+    if [[ $(current_bar) == "$empty_bar_id" ]]; then
+        local restore_bar
+        restore_bar=$(cat "$previous_bar" 2>/dev/null || printf '%s' omarchy.bar)
+        omarchy plugin enable "$restore_bar"
+        [[ $(current_bar) == "$restore_bar" ]] || {
+            echo "O Omarchy não restaurou a barra anterior: $restore_bar" >&2
+            return 1
+        }
+        rm -f -- "$previous_bar"
+    fi
+}
 
 # A prior theme change may still have a hook running. Always follow the theme
 # that is active now, rather than the hook's possibly stale argument.
@@ -34,14 +56,27 @@ if [[ "$theme_name" == "folio" ]]; then
     if [[ ! -e "$bar_off" ]]; then
         touch "$bar_was_visible"
     fi
-    # Hide the stock bar before Folio appears. Repeat the command even when the
-    # flag exists, so Omarchy's shell re-reads it after a theme/shell restart.
-    omarchy toggle bar on
-    omarchy-shell omarchy.bar syncHidden
+    # Omarchy's hidden bar can reappear after monitor/scale changes. Replace its
+    # QML bar plugin instead; the replacement has no layer surface.
+    active_bar=$(current_bar)
+    if [[ "$active_bar" != "$empty_bar_id" ]]; then
+        [[ -f "$HOME/.config/omarchy/plugins/$empty_bar_id/manifest.json" ]] || {
+            echo "Plugin da barra Folio ausente. Execute repair-bar.sh." >&2
+            exit 1
+        }
+        printf '%s\n' "$active_bar" > "$previous_bar"
+        omarchy-shell shell rescanPlugins >/dev/null
+        omarchy plugin enable "$empty_bar_id"
+        [[ $(current_bar) == "$empty_bar_id" ]] || {
+            echo "O Omarchy não selecionou a barra vazia Folio." >&2
+            exit 1
+        }
+    fi
     if ! systemctl --user start folio-omarchy.service ||
        ! systemctl --user is-active --quiet folio-omarchy.service; then
         systemctl --user stop folio-omarchy.service || true
         printf '%s\n' "$boot_id" > "$failed_boot"
+        restore_previous_bar
         if [[ -e "$bar_was_visible" ]]; then
             omarchy toggle bar off
             rm -f -- "$bar_was_visible"
@@ -52,6 +87,7 @@ if [[ "$theme_name" == "folio" ]]; then
 else
     rm -f -- "$failed_boot"
     systemctl --user stop folio-omarchy.service || true
+    restore_previous_bar
     if [[ -e "$bar_was_visible" ]]; then
         omarchy toggle bar off
         rm -f -- "$bar_was_visible"

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "folio.empty-bar",
+  "name": "Folio bar placeholder",
+  "version": "1.0.0",
+  "author": "Folio",
+  "description": "Replaces the Omarchy bar while the Folio bar runs separately",
+  "kinds": ["bar"],
+  "entryPoints": {"bar": "Bar.qml"}
+}

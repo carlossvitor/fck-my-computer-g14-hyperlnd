@@ -9,7 +9,7 @@ O modo completo também instala a base Folio incluída neste repositório em um
 processo Quickshell separado, inicia a captura do Glyph e instala a visão geral
 Hymission
 em Win+T, com a faixa lateral para arrastar janelas entre workspaces. A barra
-do Omarchy fica oculta, mas seus menus, painéis, notificações e bloqueio
+do Omarchy é substituída por um plugin sem superfície, mas seus menus, painéis, notificações e bloqueio
 continuam ativos. Os espaços de 14/6 px e o foco pelo mouse acompanham o piloto
 Hyprland do G14. O Shiftray, quando instalado, inicia recolhido na bandeja.
 
@@ -46,17 +46,23 @@ bash "$HOME/Downloads/folio-omarchy-github/omarchy/install.sh" --with-bar
 
 ## Como a troca funciona
 
-Escolher **Folio** em Super+Ctrl+T inicia a barra Folio e oculta
-somente a barra do Omarchy. Escolher outro tema encerra a barra Folio e restaura
-a barra do Omarchy. O menu, os painéis, as notificações e a tela de bloqueio do
+Escolher **Folio** em Super+Ctrl+T inicia a barra Folio e seleciona o plugin
+`folio.empty-bar` no lugar da barra nativa. Escolher outro tema encerra a barra
+Folio e restaura o plugin da barra que estava selecionado antes. O menu, os
+painéis, as notificações e a tela de bloqueio do
 Omarchy continuam funcionando. A troca da barra usa os ganchos `theme-set` e
 `post-boot` do Omarchy. Essa opção não altera os atalhos nem a configuração de
 teclado do Hyprland.
-O script oculta a barra original antes de iniciar a Folio e sincroniza o estado
-de visibilidade mesmo se o shell do Omarchy reiniciar durante a troca de tema.
-Mudanças na configuração dos monitores ou na visibilidade da barra também
-acionam uma nova sincronização, para a barra original não reaparecer após
-ajustes de escala ou resolução.
+O plugin selecionado fica salvo em `shell.json`, inclusive após reiniciar o
+shell ou mudar a escala do monitor. O instalador valida o plugin antes de
+instalá-lo. Se a barra Folio não iniciar, o script restaura a barra anterior.
+
+Para atualizar somente a integração da barra após instalar pelo GitHub:
+
+```bash
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C "$HOME/Downloads/folio-omarchy-github" pull --ff-only
+bash "$HOME/Downloads/folio-omarchy-github/omarchy/repair-bar.sh"
+```
 
 Na barra Folio, clicar em **WI-FI** abre o painel de rede do Omarchy; clicar
 em **bat** abre o painel de energia do Omarchy. O estado exibido na barra vem
