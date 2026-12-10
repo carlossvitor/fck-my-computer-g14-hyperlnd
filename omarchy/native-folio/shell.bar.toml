@@ -1,0 +1,7 @@
+# Applied to the built-in Omarchy bar. Its Wi-Fi, power and monitor panels stay native.
+background       = "#0d0d0e"
+background-alpha = 0.0
+text             = "#e6e1d5"
+active           = "#ff4a2b"
+scale-with-font  = false
+size-horizontal  = 37

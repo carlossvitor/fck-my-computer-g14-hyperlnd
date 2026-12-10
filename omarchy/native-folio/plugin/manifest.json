@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "carlos.folio-views",
+  "name": "Folio inspired desktop views",
+  "version": "0.1.0",
+  "author": "Carlos",
+  "description": "Animated desktop views inside Omarchy's own shell",
+  "kinds": ["service", "bar-widget"],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "ViewWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Desktop view",
+    "category": "Appearance",
+    "allowMultiple": false,
+    "defaultSection": "centerEnd"
+  }
+}
