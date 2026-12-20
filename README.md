@@ -162,10 +162,20 @@ por essa atualização e reinicia a barra se estiver ativa.
 
 ## Modo e-ink no Folio
 
-Com o Folio já instalado na sessão Hyprland do G14, rode na pasta do repositório, sem `sudo`:
+O botão **Modo e-ink** fica na segunda fileira de **Controles rápidos** da Central rápida. O clique esquerdo liga ou desliga o filtro. O clique direito abre os temas e a lista de apps que ficam com as cores originais. O fundo e os painéis do Folio também recebem o filtro.
+
+A edição com temas e exceções usa Hyprland 0.57.x e o [HyprWindowShade](https://github.com/ManofJELLO/HyprWindowShade). Se o plugin ainda não estiver instalado, use o `hyprpm` na sessão Hyprland, como usuário normal:
 
 ```bash
-bash scripts/reinstalar-folio-eink-g14.sh && systemctl --user restart desktop-shell-hypr.service
+hyprpm add https://github.com/ManofJELLO/HyprWindowShade
+hyprpm enable HyprWindowShade
+hyprpm reload -n
 ```
 
-O botão **Modo e-ink** fica na segunda fileira de **Controles rápidos**, na Central rápida do Folio. Ele começa desligado e guarda a última escolha. O instalador inclui o filtro de tela e guarda uma cópia do painel anterior ao aplicar a alteração.
+Com o Folio instalado, rode os comandos abaixo na pasta do repositório. Se o botão **Modo e-ink** ainda não existir, instale-o primeiro com `bash scripts/reinstalar-folio-eink-g14.sh`.
+
+```bash
+python3 scripts/folio-eink.py && systemctl --user restart desktop-shell-hypr.service
+```
+
+Temas disponíveis: **Papel**, **Creme / Vermelho**, **Rosa / Vermelho**, **Azul / Creme**, **Musgo**, **Ameixa** e **Argila**. A atualização mantém a lista de exceções e seleciona Papel caso o tema salvo tenha sido removido. Se o painel precisar ser alterado, o instalador guarda uma cópia do arquivo anterior.
