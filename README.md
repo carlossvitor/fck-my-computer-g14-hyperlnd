@@ -159,3 +159,13 @@ bash update.sh --restore-panels ~/.local/state/g14-hypr-migration/folio-panels-X
 
 A reversão restaura os arquivos anteriores, remove os componentes adicionados
 por essa atualização e reinicia a barra se estiver ativa.
+
+## Modo e-ink no Folio
+
+Com o Folio já instalado na sessão Hyprland do G14, rode na pasta do repositório, sem `sudo`:
+
+```bash
+bash scripts/reinstalar-folio-eink-g14.sh && systemctl --user restart desktop-shell-hypr.service
+```
+
+O botão **Modo e-ink** fica na segunda fileira de **Controles rápidos**, na Central rápida do Folio. Ele começa desligado e guarda a última escolha. O instalador inclui o filtro de tela e guarda uma cópia do painel anterior ao aplicar a alteração.
