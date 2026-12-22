@@ -31,7 +31,7 @@ bind("SUPER + Space", cmd("omarchy menu toggle root"))
 bind("SUPER + Tab", cmd(menu .. " launcher"))
 bind("SUPER + W", cmd("helium-browser"))
 bind("SUPER + SHIFT + F", cmd("helium-browser"))
-bind("SUPER + E", cmd("dolphin"))
+bind("SUPER + E", cmd("xdg-open \"$HOME\""))
 if hl.plugin and hl.plugin.hymission then
     hl.config({ plugin = { hymission = { workspace_strip_force_show = 1 } } })
     bind("SUPER + T", function()

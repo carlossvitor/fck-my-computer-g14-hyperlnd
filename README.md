@@ -26,7 +26,7 @@ Folio original. A opção HDMI precisa do modo Standard/Hybrid do Shiftray.
 - Atalhos principais do SwayFX, áudio, brilho da tela e do teclado, Shiftray,
   áreas de trabalho e grupos manuais. O mapa completo está
   em `BINDINGS.md`.
-- Win+Q fecha a janela, Win+E abre Dolphin, Win+S captura a tela e Win+R
+- Win+Q fecha a janela, Win+E abre a pasta pessoal no gerenciador padrão, Win+S captura a tela e Win+R
   entra no modo de redimensionamento. Win+Z move a janela com o mouse e
   Win+X redimensiona.
 - A janela sob o mouse recebe o foco. O anel animado do `Ring.qml` do Folio
@@ -160,6 +160,25 @@ bash update.sh --restore-panels ~/.local/state/g14-hypr-migration/folio-panels-X
 A reversão restaura os arquivos anteriores, remove os componentes adicionados
 por essa atualização e reinicia a barra se estiver ativa.
 
+## Folio como gerenciador de arquivos
+
+O [Folio Files](https://github.com/omacom/folio) abre pastas. Para instalá-lo
+e torná-lo o padrão do seu usuário, rode na pasta do repositório:
+
+```fish
+bash scripts/install-folio-files.sh
+```
+
+O script reutiliza o Folio se já estiver instalado. Quando o pacote está
+disponível nos repositórios configurados no pacman, instala por eles.
+No CachyOS sem o repositório Omarchy, baixa o pacote estável x86_64 e
+confere seu SHA-256 antes de instalar.
+
+Depois de atualizar os atalhos da sua sessão, **Win+E** abre sua pasta
+pessoal no gerenciador padrão. Para verificar a associação diretamente,
+rode `xdg-mime query default inode/directory`. O resultado deve ser
+`folio.desktop`.
+
 ## Modo e-ink no Folio
 
 O botão **Modo e-ink** fica na segunda fileira de **Controles rápidos** da Central rápida. O clique esquerdo liga ou desliga o filtro. O clique direito abre os temas e a lista de apps que ficam com as cores originais. O fundo e os painéis do Folio também recebem o filtro.
@@ -179,3 +198,5 @@ python3 scripts/folio-eink.py && systemctl --user restart desktop-shell-hypr.ser
 ```
 
 Temas disponíveis: **Papel**, **Creme / Vermelho**, **Rosa / Vermelho**, **Azul / Creme**, **Musgo**, **Ameixa** e **Argila**. A atualização mantém a lista de exceções e seleciona Papel caso o tema salvo tenha sido removido. Se o painel precisar ser alterado, o instalador guarda uma cópia do arquivo anterior.
+
+Esta versão reconhece `[[EMPTY]]` como ausência de filtro global no Hyprland.

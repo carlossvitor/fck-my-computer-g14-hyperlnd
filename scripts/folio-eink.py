@@ -221,7 +221,8 @@ def apply(enabled):
     if not isinstance(global_shader, str):
         raise ValueError("Não consegui identificar o filtro global ativo.")
     legacy = global_shader == str(LEGACY_SHADER)
-    if enabled and global_shader and not legacy:
+    # Hyprland can report an empty string option as [[EMPTY]].
+    if enabled and global_shader not in ("", "[[EMPTY]]") and not legacy:
         raise ValueError("Desative o filtro global atual antes de ligar o e-ink 2.0.")
 
     if enabled:

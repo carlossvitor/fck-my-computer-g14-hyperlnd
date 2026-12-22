@@ -84,7 +84,7 @@ instalação. O arquivo pessoal `who.json` da instalação original não é publ
 
 O modo completo aplica os atalhos do piloto Hyprland documentados em
 [`BINDINGS.md`](../BINDINGS.md) sobre os padrões do Omarchy. Inclui launcher
-Folio, Helium, Dolphin, janelas, áreas de trabalho, grupos, Glyph, Hymission,
+Folio, Helium, gerenciador de arquivos padrão (Win+E), janelas, áreas de trabalho, grupos, Glyph, Hymission,
 teclas de mídia e atalhos ASUS. Atalhos do Omarchy sem equivalente no piloto
 permanecem; Super+Ctrl+T continua abrindo o seletor de temas. Os atalhos que
 chamam programas externos, como Helium, 1Password e os scripts ASUS do G14,

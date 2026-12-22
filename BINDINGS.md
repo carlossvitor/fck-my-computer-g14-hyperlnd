@@ -23,7 +23,7 @@ incluídos depois do arquivo principal, que substituem alguns padrões.
 | Win+Escape, Win+L | Bloquear com Folio | Igual |
 | Ctrl+Alt+Delete | Menu de energia do Folio | Igual |
 | Win+Shift+C | Recarregar compositor | Igual |
-| Win+E | Dolphin | Igual |
+| Win+E | Dolphin | Abre a pasta pessoal no gerenciador padrão |
 | Win+Q | Fechar janela | Igual, com pedido de fechamento ao app |
 | Win+F | Tela cheia | Igual |
 | Win+Shift+Space | Alternar janela flutuante | Igual |
