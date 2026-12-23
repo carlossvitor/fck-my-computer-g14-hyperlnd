@@ -181,9 +181,9 @@ rode `xdg-mime query default inode/directory`. O resultado deve ser
 
 ## Modo e-ink no Folio
 
-O botão **Modo e-ink** fica na segunda fileira de **Controles rápidos** da Central rápida. O clique esquerdo liga ou desliga o filtro. O clique direito abre os temas e a lista de apps que ficam com as cores originais. O fundo e os painéis do Folio também recebem o filtro.
+O botão **Modo e-ink** fica na segunda fileira de **Controles rápidos** da Central rápida. O clique esquerdo liga ou desliga o filtro. O clique direito abre os temas. No modo por janela, também mostra a lista de apps que ficam com as cores originais. O fundo e os painéis do Folio também recebem o filtro.
 
-A edição com temas e exceções usa Hyprland 0.57.x e o [HyprWindowShade](https://github.com/ManofJELLO/HyprWindowShade). Se o plugin ainda não estiver instalado, use o `hyprpm` na sessão Hyprland, como usuário normal:
+O modo por janela com exceções usa Hyprland 0.57.x e o [HyprWindowShade](https://github.com/ManofJELLO/HyprWindowShade). Se o plugin ainda não estiver instalado, use o `hyprpm` na sessão Hyprland, como usuário normal:
 
 ```bash
 hyprpm add https://github.com/ManofJELLO/HyprWindowShade
@@ -200,3 +200,19 @@ python3 scripts/folio-eink.py && systemctl --user restart desktop-shell-hypr.ser
 Temas disponíveis: **Papel**, **Creme / Vermelho**, **Rosa / Vermelho**, **Azul / Creme**, **Musgo**, **Ameixa** e **Argila**. A atualização mantém a lista de exceções e seleciona Papel caso o tema salvo tenha sido removido. Se o painel precisar ser alterado, o instalador guarda uma cópia do arquivo anterior.
 
 Esta versão reconhece `[[EMPTY]]` como ausência de filtro global no Hyprland.
+
+### Tela inteira
+
+Use este modo se o filtro por janela recortar o IntelliJ com a tela a 150%.
+O Hyprland aplica as cores depois de compor a imagem da tela inteira.
+O botão da Central rápida continua ligando e desligando o e-ink, e o menu
+continua trocando as paletas. Este modo usa uma curva de contraste mais forte
+e colore todos os apps, inclusive os que estão na lista de exceções.
+
+```bash
+python3 scripts/folio-eink.py --modo tela && systemctl --user restart desktop-shell-hypr.service
+```
+
+Para voltar ao modo que respeita as exceções salvas, use `--modo janela`
+e reinicie o mesmo serviço. Quando executado sem `--modo`, o instalador
+mantém o modo salvo.

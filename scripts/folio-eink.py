@@ -17,6 +17,7 @@ PANEL = FOLIO / "FolioQuickCenter.qml"
 EXCEPTIONS = FOLIO / "eink-exceptions"
 THEME = FOLIO / "eink-theme"
 CONTROLLER = FOLIO / "folio-eink-2.py"
+RENDERER = FOLIO / "eink-renderer"
 SHADER = CONFIG / "hypr/shaders/eink-folio-tema.frag"
 LEGACY_SHADER = SHADER.with_name("eink-folio.frag")
 MARKER = "// Folio E-ink 2.0"
@@ -215,9 +216,48 @@ def class_filter(values):
     return "negative:(?i)^(?:" + "|".join(escaped) + ")$"
 
 
+def renderer():
+    return RENDERER.read_text().strip() if RENDERER.exists() else "janela"
+
+
+def screen_shader_path(theme):
+    return SHADER.with_name(f"eink-folio-tela-{theme}.frag")
+
+
+def screen_shader_option():
+    return json.loads(hyprctl("-j", "getoption", "decoration:screen_shader")).get("str")
+
+
+def apply_screen(enabled):
+    current = screen_shader_option()
+    themes = (*THEMES, *DUOTONES, *EXTRA_DUOTONES)
+    owned = {str(SHADER), str(LEGACY_SHADER), *(str(screen_shader_path(key)) for key, *_ in themes)}
+    if current not in ("", "[[EMPTY]]") and current not in owned:
+        if enabled:
+            raise ValueError("Desative o filtro global atual antes de ligar o e-ink.")
+        return
+    if enabled:
+        path = str(update_shader(screen=True))
+    elif current in owned:
+        path = ""
+    else:
+        return
+    if path != current:
+        result = hyprctl("eval", f"hl.config({{ decoration = {{ screen_shader = {lua_string(path)} }} }})")
+        if result != "ok":
+            raise ValueError(result or "O Hyprland não confirmou a alteração.")
+
+
 def apply(enabled):
+    if renderer() == "tela":
+        apply_screen(enabled)
+    else:
+        apply_window(enabled)
+
+
+def apply_window(enabled):
     require_plugin(load=enabled)
-    global_shader = json.loads(hyprctl("-j", "getoption", "decoration:screen_shader")).get("str")
+    global_shader = screen_shader_option()
     if not isinstance(global_shader, str):
         raise ValueError("Não consegui identificar o filtro global ativo.")
     legacy = global_shader == str(LEGACY_SHADER)
@@ -308,7 +348,7 @@ def write_atomic(path, content, mode=0o644):
         temporary.unlink(missing_ok=True)
 
 
-def update_shader():
+def update_shader(screen=False):
     theme = THEME.read_text().strip()
     colors = {key: values for key, _, values in THEMES}
     duotones = {key: (ink, paper) for key, _, ink, paper in (*DUOTONES, *EXTRA_DUOTONES)}
@@ -323,8 +363,16 @@ def update_shader():
     else:
         raise ValueError(f"Tema de e-ink desconhecido: {theme}")
     shader = GLSL.replace("TEMA_ACABAMENTO", finish)
-    if not SHADER.is_file() or SHADER.read_text() != shader:
-        write_atomic(SHADER, shader)
+    path = SHADER
+    if screen:
+        path = screen_shader_path(theme)
+        shader = shader.replace(
+            "    float tone = 0.06 + 0.89 * mix(inverted, sqrt(inverted), 0.16);",
+            "    float tone = smoothstep(0.08, 0.92, inverted);",
+        )
+    if not path.is_file() or path.read_text() != shader:
+        write_atomic(path, shader)
+    return path
 
 
 def glsl_rgb(hex_color):
@@ -520,13 +568,50 @@ def refresh_theme_list(source):
     return updated
 
 
-def install():
+def update_renderer_controls(source, screen):
+    marker = "    // Folio E-ink 2.0\n"
+    declaration = re.compile(r"^    readonly property bool einkScreenRenderer: (?:true|false)\n", re.M)
+    line = f"    readonly property bool einkScreenRenderer: {str(screen).lower()}\n"
+    source, count = declaration.subn(line, source, count=1)
+    if count:
+        return source
+    heading = 'Heading { text: "Apps sem e-ink" }'
+    if source.count(marker) != 1 or source.count(heading) != 1:
+        raise ValueError("Não encontrei os controles de exceções do e-ink.")
+    source = source.replace(marker, marker + line, 1)
+    source = source.replace(
+        heading,
+        'Heading { text: central.einkScreenRenderer ? "Tela inteira (inclui todos os apps)" : "Apps sem e-ink" }',
+        1,
+    )
+    for control in ("einkApps", "einkSave"):
+        source, count = re.subn(
+            rf"^( +)id: {control}$",
+            lambda match: match[0] + "\n" + match[1] + "visible: !central.einkScreenRenderer",
+            source,
+            count=1,
+            flags=re.M,
+        )
+        if count != 1:
+            raise ValueError("Não encontrei os controles de exceções do e-ink.")
+    return source
+
+
+def install(mode=None):
     if not PANEL.is_file():
         raise ValueError(f"Central rápida do Folio G14 ausente: {PANEL}")
     original = PANEL.read_text()
     patched = move_exceptions_into_menu(add_themes(patched_panel(original)))
     patched = refresh_theme_list(fix_selection(add_duotone_picker(patched)))
-    require_plugin()
+    previous = renderer()
+    mode = mode or previous
+    patched = update_renderer_controls(patched, mode == "tela")
+    if mode == "janela":
+        require_plugin()
+    if previous != mode:
+        if previous == "janela" and hyprctl("repl", f"type({PLUGIN} and hl.plugin.HyprWindowShade.layershader)") == "function":
+            apply_window(False)
+        apply_screen(False)
     SHADER.parent.mkdir(parents=True, exist_ok=True)
     if not THEME.exists():
         with THEME.open("x", encoding="utf-8") as file:
@@ -534,7 +619,8 @@ def install():
     elif THEME.read_text().strip() in REMOVED_THEMES:
         write_atomic(THEME, "papel\n")
         print("O tema salvo foi removido. Papel foi selecionado.")
-    update_shader()
+    update_shader(screen=mode == "tela")
+    write_atomic(RENDERER, mode + "\n")
     write_atomic(CONTROLLER, Path(__file__).read_text())
     if not EXCEPTIONS.exists():
         with EXCEPTIONS.open("x", encoding="utf-8") as file:
@@ -550,13 +636,15 @@ def install():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", choices=("on", "off"))
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--apply", choices=("on", "off"))
+    options.add_argument("--modo", choices=("tela", "janela"), help="altera onde o filtro de cor é aplicado")
     args = parser.parse_args()
     try:
         if not which("hyprctl"):
             raise ValueError("Execute dentro da sessão Hyprland do G14.")
         if args.apply is None:
-            install()
+            install(args.modo)
         else:
             apply(args.apply == "on")
     except (ValueError, OSError, subprocess.TimeoutExpired) as error:
