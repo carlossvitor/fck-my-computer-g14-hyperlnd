@@ -21,6 +21,8 @@ hl.config({
         blur = { enabled = false },
     },
     animations = { enabled = false },
+    -- Keep the display in SDR when an app enters fullscreen.
+    render = { cm_auto_hdr = 0 },
     input = {
         kb_layout = "us",
         kb_variant = "intl",

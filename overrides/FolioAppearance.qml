@@ -355,7 +355,7 @@ Scope {
                 }
             }
             focus: menu.opened
-            onVisibleChanged: if (visible) forceActiveFocus()
+            onVisibleChanged: if (visible) search.forceActiveFocus()
             Keys.onEscapePressed: menu.opened = false
             Keys.onUpPressed: menu.stepTheme(-1)
             Keys.onDownPressed: menu.stepTheme(1)

@@ -245,3 +245,16 @@ três para baixo para esconder. É necessário ter `codex` e `kitty` no PATH.
 A Central do Folio G14 mostra os controles sem o seletor de filtros e-ink.
 Em Bateria, o UPower fornece amostras das últimas 24 horas. Passe o mouse
 sobre uma barra para ver o intervalo, o nível e as variações de carga.
+
+A busca de temas recebe o foco assim que o painel abre. Digite para filtrar
+e use as setas para navegar pelos resultados.
+
+O Hyprland G14 mantém SDR ao entrar em tela cheia para evitar a troca
+automática para HDR e o salto de brilho.
+
+Para o Fastfetch acompanhar a paleta do Kitty, use esta configuração dentro
+de `display` no seu `config.jsonc` ou perfil `reliquia.jsonc`:
+
+```json
+"color": { "keys": "39", "output": "39", "title": "39" }
+```
