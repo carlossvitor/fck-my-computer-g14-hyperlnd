@@ -216,3 +216,32 @@ python3 scripts/folio-eink.py --modo tela && systemctl --user restart desktop-sh
 Para voltar ao modo que respeita as exceções salvas, use `--modo janela`
 e reinicie o mesmo serviço. Quando executado sem `--modo`, o instalador
 mantém o modo salvo.
+
+## Aparência e scratchpad do Codex
+
+Use **Super + Ctrl + T** para abrir Aparência do Folio. As setas navegam pelos
+temas e Enter aplica a prévia com o fundo exibido. Dynamic oferece os cinco
+fundos interativos e Wallpaper mostra as imagens do tema.
+
+Para importar um tema Omarchy disponível no seu computador:
+
+```sh
+~/.local/bin/folio-theme import /caminho/tema --name nome-do-tema
+```
+
+O instalador inclui a paleta Folio original. A importação lê o TOML e copia
+os wallpapers estáticos da pasta fornecida. As paletas são usadas pelo Folio,
+Kitty, Hyprland, Folio Files e pelo esquema `folio` do Neovim.
+
+No Kitty, inclua `include folio-theme.conf` no `kitty.conf`. Para uma instalação
+existente do LazyVim, copie os arquivos Lua de `appearance/lazyvim/lua/` para
+os diretórios correspondentes da sua configuração e adicione
+`require("config.folio-theme").setup()` depois de iniciar o LazyVim.
+
+Deslize três dedos para cima para abrir o Codex na metade superior da tela e
+três para baixo para esconder. É necessário ter `codex` e `kitty` no PATH.
+**Super + Enter** abre outro terminal ao lado enquanto o scratchpad tem foco.
+
+A Central do Folio G14 mostra os controles sem o seletor de filtros e-ink.
+Em Bateria, o UPower fornece amostras das últimas 24 horas. Passe o mouse
+sobre uma barra para ver o intervalo, o nível e as variações de carga.

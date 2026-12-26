@@ -1,0 +1,33 @@
+{
+  "name": "Folio original",
+  "mode": "dark",
+  "source": "Aparência salva em 25/12/2026",
+  "colors": {
+    "accent": "#e6e1d5",
+    "bg": "#0d0d0e",
+    "bg_alt": "#0a0a0b",
+    "blue": "#a39f95",
+    "cyan": "#bdb8ac",
+    "dim": "#8b877d",
+    "fg": "#e6e1d5",
+    "green": "#c9c4b8",
+    "magenta": "#b7b2a6",
+    "red": "#ff4a2b",
+    "surface": "#1c1b1a",
+    "surface_alt": "#343330",
+    "yellow": "#d9d4c7",
+    "desktop_bg": "#000000",
+    "border_active": "#99968f",
+    "border_inactive": "#343330",
+    "ansi_black": "#0d0d0e",
+    "ansi_white": "#e6e1d5",
+    "ansi_bright_black": "#8b877d",
+    "ansi_bright_white": "#e6e1d5",
+    "bright_red": "#ff4a2b",
+    "bright_green": "#c9c4b8",
+    "bright_yellow": "#d9d4c7",
+    "bright_blue": "#a39f95",
+    "bright_magenta": "#b7b2a6",
+    "bright_cyan": "#bdb8ac"
+  }
+}

@@ -1,0 +1,411 @@
+#!/usr/bin/env python3
+"""Theme and background controls for the user's Folio desktop."""
+import argparse
+from datetime import datetime
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+from urllib.parse import unquote, urlparse
+
+HOME = Path.home()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "folio-themes"
+DATA = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
+THEMES = CONFIG / "folio/themes"
+APPEARANCE = CONFIG / "folio/appearance.json"
+DYNAMIC_VIEWS = ("orbit", "dial", "numeral", "plate", "words")
+VIEWS = DYNAMIC_VIEWS + ("dynamic", "wallpaper")
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+IMAGES = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
+
+
+def atomic(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as output:
+        temporary = Path(output.name)
+        output.write(text)
+    try:
+        os.chmod(temporary, 0o644)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def read_state():
+    if APPEARANCE.exists():
+        return json.loads(APPEARANCE.read_text())
+    return {"theme": "original", "view": "orbit", "wallpaper": "", "wallpaper_uri": ""}
+
+
+def load_theme(slug):
+    if not SLUG.fullmatch(slug):
+        raise ValueError("Nome de tema inválido")
+    path = THEMES / slug / "theme.json"
+    theme = json.loads(path.read_text())
+    colors = theme["colors"]
+    for key in ("bg", "fg", "accent", "dim", "surface", "surface_alt", "red", "green", "yellow", "blue", "magenta", "cyan"):
+        if key not in colors or not HEX.fullmatch(colors[key]):
+            raise ValueError(f"Cor inválida: {slug}/{key}")
+    for key, value in colors.items():
+        if not isinstance(value, str) or not HEX.fullmatch(value):
+            raise ValueError(f"Cor inválida: {slug}/{key}")
+    if theme.get("mode") not in ("light", "dark"):
+        raise ValueError("O tema precisa declarar mode light ou dark")
+    for asset in theme.get("wallpapers", []):
+        if not isinstance(asset, str) or Path(asset).is_absolute() or ".." in Path(asset).parts:
+            raise ValueError("Caminho de wallpaper inválido")
+        if not (path.parent / asset).is_file():
+            raise ValueError(f"Wallpaper ausente: {slug}/{asset}")
+    return theme
+
+
+def catalog():
+    result = []
+    for path in sorted(THEMES.glob("*/theme.json")):
+        theme = load_theme(path.parent.name)
+        result.append({"id": path.parent.name, "name": theme["name"], "mode": theme["mode"],
+                       "bg": theme["colors"]["bg"], "fg": theme["colors"]["fg"],
+                       "accent": theme["colors"]["accent"], "colors": theme["colors"],
+                       "wallpapers": [{"name": Path(asset).stem, "path": str(path.parent / asset),
+                                       "uri": (path.parent / asset).as_uri()}
+                                      for asset in theme.get("wallpapers", [])]})
+    return result
+
+
+def save_state(state):
+    state["themes"] = catalog()
+    atomic(APPEARANCE, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
+
+
+def palette_from_omarchy(values):
+    values = dict(values)
+    for canonical, alias in (("dark_background", "dark_bg"), ("darker_background", "darker_bg"),
+                             ("lighter_background", "lighter_bg"), ("dark_foreground", "dark_fg"),
+                             ("light_foreground", "light_fg"), ("bright_foreground", "bright_fg")):
+        if canonical not in values and alias in values:
+            values[canonical] = values[alias]
+    bg, fg = values["background"], values["foreground"]
+    colors = {"bg": bg, "fg": fg, "desktop_bg": bg, "accent": values["accent"],
+              "dim": values.get("dark_foreground", fg), "bg_alt": values.get("dark_background", bg),
+              "surface": values.get("lighter_background", bg),
+              "surface_alt": values.get("muted", fg), "selection": values.get("selection", values["accent"])}
+    colors["bg_deep"] = values.get("darker_background", colors["bg_alt"])
+    colors["fg_light"] = values.get("light_foreground", fg)
+    colors["fg_bright"] = values.get("bright_foreground", fg)
+    for name in ("red", "green", "yellow", "blue", "magenta", "cyan"):
+        colors[name] = values[name]
+        colors["bright_" + name] = values.get("bright_" + name, values[name])
+    colors.update({"border_active": values["accent"], "border_inactive": values.get("muted", fg),
+                   "ansi_black": values.get("color0", values.get("dark_background", bg)),
+                   "ansi_white": values.get("color7", values.get("light_foreground", fg)),
+                   "ansi_bright_black": values.get("color8", values.get("dark_foreground", fg)),
+                   "ansi_bright_white": values.get("color15", values.get("bright_foreground", fg))})
+    for name in ("orange", "brown", "cursor", "selection_foreground", "selection_background"):
+        if name in values:
+            colors[name] = values[name]
+    return colors
+
+
+def border_from_omarchy(value):
+    """Parse passive color data, including native alpha and two-color gradients."""
+    if HEX.fullmatch(value):
+        return {"colors": [value + "ff"], "angle": 0}
+    tokens = value.split()
+    angle = 0
+    if tokens and re.fullmatch(r"\d+(?:\.\d+)?deg", tokens[-1]):
+        angle = float(tokens.pop()[:-3])
+    colors = []
+    for token in tokens:
+        match = re.fullmatch(r"rgb\(([0-9a-fA-F]{6})\)|rgba\(([0-9a-fA-F]{8})\)", token)
+        if not match:
+            raise ValueError(f"Borda não suportada: {value}")
+        colors.append("#" + (match.group(1) + "ff" if match.group(1) else match.group(2)))
+    if not colors:
+        raise ValueError("Borda vazia")
+    return {"colors": colors, "angle": angle}
+
+
+def import_palette(path, slug, name=None, source=None, replace=False):
+    if not SLUG.fullmatch(slug) or slug == "original":
+        raise ValueError("Use um nome curto com letras minúsculas, números e hífens; original é reservado")
+    directory = path if path.is_dir() else path.parent
+    palette_path = directory / "colors.toml" if path.is_dir() else path
+    values = tomllib.loads(palette_path.read_text())
+    mode = values.get("mode", "light" if (directory / "light.mode").exists() else "dark")
+    theme = {"name": name or slug.replace("-", " ").title(), "mode": mode,
+             "source": source or str(directory.resolve()),
+             "source_sha256": hashlib.sha256(palette_path.read_bytes()).hexdigest(),
+             "colors": palette_from_omarchy(values)}
+    borders = {}
+    for role in ("active", "inactive"):
+        value = values.get("hyprland_" + role + "_border")
+        if role == "active":
+            value = value or values.get("active_border_color")
+        if value:
+            borders[role] = border_from_omarchy(value)
+            theme["colors"]["border_" + role] = borders[role]["colors"][0][:7]
+    if borders:
+        theme["borders"] = borders
+    for role in ("active", "inactive"):
+        hypr_border(theme, role)
+    target = THEMES / slug
+    if target.exists() and not replace:
+        raise ValueError(f"O tema {slug} já existe; use --replace para atualizar com backup")
+    for key, color in theme["colors"].items():
+        if not isinstance(color, str) or not HEX.fullmatch(color):
+            raise ValueError(f"Cor inválida no arquivo: {key}")
+    if mode not in ("light", "dark"):
+        raise ValueError("Modo de tema inválido")
+    # Only copy passive images; upstream scripts, hooks and config are not imported.
+    assets = sorted(p for p in (directory / "backgrounds").glob("*")
+                    if p.is_file() and p.suffix.lower() in IMAGES)
+    theme["wallpapers"] = ["backgrounds/" + p.name for p in assets]
+    THEMES.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".import-", dir=THEMES))
+    previous = None
+    try:
+        for asset in assets:
+            destination = staging / "backgrounds" / asset.name
+            destination.parent.mkdir(exist_ok=True)
+            shutil.copy2(asset, destination)
+        shutil.copy2(palette_path, staging / "source-colors.toml")
+        atomic(staging / "theme.json", json.dumps(theme, ensure_ascii=False, indent=2) + "\n")
+        if target.exists():
+            backup = STATE / "backups" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f-") + slug)
+            shutil.copytree(target, backup)
+            previous = THEMES / (staging.name + "-previous")
+            target.rename(previous)
+        try:
+            staging.rename(target)
+        except OSError:
+            if previous:
+                previous.rename(target)
+            raise
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
+        if previous and previous.exists():
+            shutil.rmtree(previous)
+    return theme
+
+
+def kitty_config(colors):
+    c = colors
+    ansi = [c.get("ansi_black", c["bg"]), c["red"], c["green"], c["yellow"], c["blue"], c["magenta"], c["cyan"], c.get("ansi_white", c["fg"]),
+            c.get("ansi_bright_black", c["dim"])]
+    ansi += [c.get("bright_" + name, c[name]) for name in ("red", "green", "yellow", "blue", "magenta", "cyan")]
+    ansi += [c.get("ansi_bright_white", c["fg"])]
+    settings = {"foreground": c["fg"], "background": c["bg"], "cursor": c.get("cursor", c["accent"]), "cursor_text_color": c["bg"],
+                "selection_background": c.get("selection_background", c.get("selection", c["accent"])),
+                "selection_foreground": c.get("selection_foreground", c["fg"] if "selection" in c else c["bg"])}
+    settings.update({"color" + str(i): value for i, value in enumerate(ansi)})
+    return "# Generated by folio-theme.\n" + "\n".join(f"{key} {value}" for key, value in settings.items()) + "\n"
+
+
+def omarchy_config(theme):
+    """Export the native palette watched by Folio Files and its file chooser."""
+    c = theme["colors"]
+    palette = {
+        "accent": c["accent"], "background": c["bg"],
+        "dark_background": c.get("bg_alt", c["bg"]),
+        "darker_background": c.get("bg_deep", c.get("ansi_black", c.get("bg_alt", c["bg"]))),
+        "lighter_background": c["surface"], "foreground": c["fg"],
+        "dark_foreground": c["dim"], "light_foreground": c.get("fg_light", c.get("ansi_white", c["fg"])),
+        "bright_foreground": c.get("fg_bright", c.get("ansi_bright_white", c["fg"])),
+        "selection": c.get("selection", c["accent"]), "muted": c["surface_alt"],
+        "orange": c.get("orange", c["yellow"]), "brown": c.get("brown", c["red"]),
+    }
+    for name in ("red", "green", "yellow", "blue", "magenta", "cyan"):
+        palette[name] = c[name]
+        palette["bright_" + name] = c.get("bright_" + name, c[name])
+    return ('# Generated by folio-theme for Folio Files.\nmode = ' + json.dumps(theme["mode"]) + '\n\n'
+            + '\n'.join(f'{key} = "{value}"' for key, value in palette.items()) + '\n')
+
+
+def nvim_config(theme):
+    c = theme["colors"]
+    groups = {
+        "Normal": {"fg": c["fg"], "bg": c["bg"]}, "NormalFloat": {"fg": c["fg"], "bg": c["surface"]},
+        "FloatBorder": {"fg": c["accent"], "bg": c["surface"]}, "Comment": {"fg": c["dim"], "italic": True},
+        "LineNr": {"fg": c["dim"]}, "CursorLineNr": {"fg": c["accent"], "bold": True},
+        "CursorLine": {"bg": c["surface"]}, "Visual": {"bg": c.get("selection", c["surface_alt"])},
+        "Search": {"fg": c["bg"], "bg": c["yellow"]}, "IncSearch": {"fg": c["bg"], "bg": c["accent"]},
+        "StatusLine": {"fg": c["fg"], "bg": c["surface"]}, "StatusLineNC": {"fg": c["dim"], "bg": c["bg"]},
+        "Pmenu": {"fg": c["fg"], "bg": c["surface"]}, "PmenuSel": {"fg": c["bg"], "bg": c["accent"]},
+        "WinSeparator": {"fg": c["surface_alt"]}, "Directory": {"fg": c["blue"]},
+        "String": {"fg": c["green"]}, "Function": {"fg": c["blue"]}, "Keyword": {"fg": c["magenta"]},
+        "Type": {"fg": c["cyan"]}, "Identifier": {"fg": c["fg"]}, "Operator": {"fg": c["accent"]},
+        "Number": {"fg": c["yellow"]}, "Boolean": {"fg": c["yellow"]}, "Constant": {"fg": c["yellow"]},
+        "Statement": {"fg": c["magenta"]}, "Special": {"fg": c["cyan"]}, "Error": {"fg": c["red"]},
+        "DiagnosticError": {"fg": c["red"]}, "DiagnosticWarn": {"fg": c["yellow"]},
+        "DiagnosticInfo": {"fg": c["blue"]}, "DiagnosticHint": {"fg": c["cyan"]},
+        "DiffAdd": {"fg": c["green"]}, "DiffDelete": {"fg": c["red"]}, "DiffChange": {"fg": c["yellow"]},
+        "@comment": {"link": "Comment"}, "@string": {"link": "String"}, "@function": {"link": "Function"},
+        "@keyword": {"link": "Keyword"}, "@type": {"link": "Type"}, "@number": {"link": "Number"},
+        "@variable": {"fg": c["fg"]}, "@property": {"fg": c["cyan"]},
+    }
+    lines = ['-- Generated by folio-theme.', 'vim.cmd("highlight clear")', 'vim.o.termguicolors = true',
+             'vim.o.background = ' + json.dumps(theme["mode"]), 'vim.g.colors_name = "folio"']
+    for group, attrs in groups.items():
+        fields = ", ".join(key + " = " + (str(value).lower() if isinstance(value, bool) else json.dumps(value)) for key, value in attrs.items())
+        lines.append(f'vim.api.nvim_set_hl(0, {json.dumps(group)}, {{ {fields} }})')
+    return "\n".join(lines) + "\n"
+
+
+def run(command):
+    try:
+        process = subprocess.run(command, text=True, capture_output=True, timeout=8)
+        if process.returncode:
+            print(f"Aviso: {' '.join(command[:2])}: {process.stderr.strip() or process.stdout.strip()}", file=sys.stderr)
+        return process.returncode == 0
+    except (OSError, subprocess.TimeoutExpired) as error:
+        print(f"Aviso: {error}", file=sys.stderr)
+        return False
+
+
+def image_path(value):
+    parsed = urlparse(value)
+    if parsed.scheme and parsed.scheme != "file":
+        raise ValueError("Escolha um arquivo local de imagem")
+    path = Path(unquote(parsed.path) if parsed.scheme == "file" else value).expanduser().resolve(strict=True)
+    if not path.is_file() or path.suffix.lower() not in IMAGES:
+        raise ValueError("Formatos aceitos: PNG, JPG, JPEG, WEBP e BMP")
+    return path
+
+
+def hypr_border(theme, role):
+    spec = theme.get("borders", {}).get(role)
+    if spec:
+        colors = spec.get("colors", [])
+        if not colors or any(not isinstance(c, str) or not re.fullmatch(r"#[0-9a-fA-F]{8}", c) for c in colors):
+            raise ValueError("Cores de borda inválidas")
+        angle = spec.get("angle", 0)
+        if not isinstance(angle, (int, float)) or not 0 <= angle <= 360:
+            raise ValueError("Ângulo de borda inválido")
+        entries = ", ".join(json.dumps("rgba(" + c[1:] + ")") for c in colors)
+        return '{ colors = { ' + entries + ' }, angle = ' + str(angle) + ' }'
+    c = theme["colors"]
+    color = c.get("border_" + role, c["accent"] if role == "active" else c["surface_alt"])
+    return json.dumps("rgba(" + color[1:] + "ff)")
+
+
+def select_background(state, view, wallpaper=None):
+    if state.get("view") in DYNAMIC_VIEWS:
+        state["dynamic_view"] = state["view"]
+    if wallpaper:
+        path = image_path(wallpaper)
+        state.update({"wallpaper": str(path), "wallpaper_uri": path.as_uri()})
+        view = "wallpaper"
+    if view == "dynamic":
+        view = state.get("dynamic_view", "orbit")
+        if view not in DYNAMIC_VIEWS:
+            view = "orbit"
+    if view == "wallpaper":
+        image_path(state.get("wallpaper", ""))
+    if view not in DYNAMIC_VIEWS + ("wallpaper",):
+        raise ValueError("Plano de fundo inválido")
+    state["view"] = view
+    if view in DYNAMIC_VIEWS:
+        state["dynamic_view"] = view
+
+
+def apply(slug, reload=True, view=None, wallpaper=None):
+    theme = load_theme(slug)
+    c = theme["colors"]
+    state = read_state()
+    state["themes"] = catalog()
+    if view or wallpaper:
+        select_background(state, view, wallpaper)
+    hypr = 'hl.config({ general = { col = { active_border = ' + hypr_border(theme, "active") + ', inactive_border = ' + hypr_border(theme, "inactive") + ' } } })\n'
+    files = {
+        CONFIG / "quickshell/folio/colors.json": json.dumps(c, indent=2) + "\n",
+        CONFIG / "kitty/folio-theme.conf": kitty_config(c),
+        CONFIG / "hypr/g14/theme.lua": "-- Generated by folio-theme.\n" + hypr,
+        CONFIG / "nvim/colors/folio.lua": nvim_config(theme),
+        STATE.parent / "omarchy/current/theme/colors.toml": omarchy_config(theme),
+    }
+    for path, text in files.items():
+        atomic(path, text)
+    state["theme"] = slug
+    save_state(state)
+    if reload:
+        run(["pkill", "-USR1", "-x", "kitty"])
+        if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+            run(["hyprctl", "eval", "dofile(" + json.dumps(str(CONFIG / "hypr/g14/theme.lua")) + ")"])
+    return theme
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Temas e fundos do Folio")
+    sub = parser.add_subparsers(dest="command", required=True)
+    listing = sub.add_parser("list", help="Listar temas")
+    listing.add_argument("--json", action="store_true")
+    sub.add_parser("current", help="Mostrar tema ativo")
+    setting = sub.add_parser("set", help="Aplicar tema")
+    setting.add_argument("name")
+    setting.add_argument("--no-reload", action="store_true", help=argparse.SUPPRESS)
+    backgrounds = setting.add_mutually_exclusive_group()
+    backgrounds.add_argument("--view", choices=VIEWS)
+    backgrounds.add_argument("--wallpaper", help="Aplicar também esta imagem de fundo")
+    background = sub.add_parser("background", help="Selecionar fundo interativo ou wallpaper")
+    background.add_argument("view", choices=VIEWS)
+    wallpaper = sub.add_parser("wallpaper", help="Selecionar imagem como fundo")
+    wallpaper.add_argument("path")
+    importing = sub.add_parser("import", help="Importar a paleta colors.toml de um tema Omarchy")
+    importing.add_argument("path", type=Path)
+    importing.add_argument("--name", required=True)
+    importing.add_argument("--label")
+    importing.add_argument("--source")
+    importing.add_argument("--replace", action="store_true", help="Atualizar um tema existente com backup")
+    sub.add_parser("menu", help="Abrir seletor visual de aparência")
+    preview = sub.add_parser("preview", help="Abrir a prévia de um tema sem aplicá-lo")
+    preview.add_argument("name")
+    args = parser.parse_args()
+    if args.command == "menu":
+        return 0 if run(["qs", "ipc", "-c", "folio-hypr", "call", "folioAppearance", "toggle"]) else 1
+    if args.command == "preview":
+        load_theme(args.name)
+        return 0 if run(["qs", "ipc", "-c", "folio-hypr", "call", "folioAppearance", "preview", args.name]) else 1
+    STATE.mkdir(parents=True, exist_ok=True)
+    with (STATE / "lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.command == "list":
+            items = catalog()
+            print(json.dumps(items, ensure_ascii=False) if args.json else "\n".join(f'{item["id"]}\t{item["name"]}' for item in items))
+        elif args.command == "current":
+            print(read_state()["theme"])
+        elif args.command == "set":
+            theme = apply(args.name, not args.no_reload, args.view, args.wallpaper)
+            print(theme["name"])
+        elif args.command == "import":
+            import_palette(args.path.expanduser(), args.name, args.label, args.source, args.replace)
+            save_state(read_state())
+            print(args.name)
+        elif args.command == "background":
+            state = read_state()
+            select_background(state, args.view)
+            save_state(state)
+            print(args.view)
+        elif args.command == "wallpaper":
+            state = read_state()
+            select_background(state, "wallpaper", args.path)
+            save_state(state)
+            print(state["wallpaper"])
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, KeyError, tomllib.TOMLDecodeError) as error:
+        print(f"folio-theme: {error}", file=sys.stderr)
+        raise SystemExit(1)

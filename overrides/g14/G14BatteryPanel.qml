@@ -13,6 +13,56 @@ G14Panel {
     switchLabel: "TELA  →"
     onSwitchRequested: switchToDisplay()
     property string message: ""
+    property var history: []
+    property string hourDetail: ""
+
+    function loadHistory(output: string): void {
+        const now = new Date();
+        now.setMinutes(0, 0, 0);
+        const start = now.getTime() / 1000 - 23 * 3600;
+        const hours = Array.from({length: 24}, (_, index) => ({
+            time: (start + index * 3600) * 1000, level: null, gained: 0, used: 0, charging: false
+        }));
+        const samples = JSON.parse(output).data[0].slice().sort((a, b) => a[0] - b[0]);
+        let previous = null;
+        for (const sample of samples) {
+            const [timestamp, level, state] = sample;
+            if (!state || level < 0 || level > 100) {
+                previous = null;
+                continue;
+            }
+            const hour = hours[Math.floor((timestamp - start) / 3600)];
+            if (hour) {
+                hour.level = level;
+                hour.charging = hour.charging || state === 1;
+                if (previous && timestamp - previous[0] <= 900) {
+                    hour.gained += Math.max(0, level - previous[1]);
+                    hour.used += Math.max(0, previous[1] - level);
+                }
+            }
+            previous = sample;
+        }
+        history = hours;
+    }
+
+    Process {
+        id: historyQuery
+        command: ["busctl", "--json=short", "call", "org.freedesktop.UPower",
+                  "/org/freedesktop/UPower/devices/battery_BAT1", "org.freedesktop.UPower.Device",
+                  "GetHistory", "suu", "charge", "86400", "2880"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { panel.loadHistory(text); }
+                catch (error) { panel.history = []; }
+            }
+        }
+    }
+    Timer {
+        interval: 60000
+        running: panel.visible
+        repeat: true
+        onTriggered: historyQuery.running = true
+    }
     readonly property int limit: Number(chargeLimit.text().trim())
     readonly property bool canLimit: limit >= 20 && limit <= 100
     readonly property double timeLeft: Machine.battery?.spending ? Machine.cell.timeToEmpty : Machine.cell.timeToFull
@@ -28,6 +78,7 @@ G14Panel {
         if (visible) {
             Machine.refreshProfile();
             chargeLimit.reload();
+            historyQuery.running = true;
         } else {
             message = "";
         }
@@ -101,21 +152,45 @@ G14Panel {
             height: 38
             spacing: 2
             Repeater {
-                model: Machine.history
+                model: panel.history
                 delegate: Item {
-                    required property real modelData
+                    id: hour
+                    required property var modelData
                     width: Math.max(1, (parent.width - 46) / 24)
-                    height: 34
+                    height: 38
                     Rectangle {
-                        anchors.bottom: parent.bottom
+                        y: 34 - height
                         width: parent.width
-                        height: Math.max(2, Math.round(parent.height * modelData))
+                        height: hour.modelData.level === null ? 1 : Math.max(2, Math.round(33 * hour.modelData.level / 100))
+                        color: hour.modelData.level === null ? panel.panelSurfaceAlt : panel.panelAccent
+                    }
+                    Rectangle {
+                        y: 36
+                        width: parent.width
+                        height: 2
+                        visible: hour.modelData.charging
                         color: panel.panelAccent
+                    }
+                    HoverHandler {
+                        onHoveredChanged: {
+                            const data = hour.modelData;
+                            const start = Qt.formatTime(new Date(data.time), "HH:mm");
+                            const end = Qt.formatTime(new Date(data.time + 3600000), "HH:mm");
+                            panel.hourDetail = !hovered ? "" : start + " - " + end
+                                + (data.level === null ? " · Sem amostras"
+                                    : " · " + Math.round(data.level) + "% · +" + data.gained.toFixed(1)
+                                        + " / −" + data.used.toFixed(1) + " p.p.");
+                        }
                     }
                 }
             }
         },
-        G14Panel.Reading { text: "Amostras da sessão · 1 min"; font.pixelSize: 10 },
+        G14Panel.Reading {
+            text: panel.hourDetail || (panel.history.some(hour => hour.level !== null)
+                ? "Últimas 24 h · traço inferior indica carga"
+                : "Sem histórico de carga disponível")
+            font.pixelSize: 10
+        },
         G14Panel.Divider { visible: panel.canLimit },
         G14Panel.Section { visible: panel.canLimit; text: "Limite de carga" },
         Row {

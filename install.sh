@@ -46,6 +46,7 @@ if [[ -e "$HOME/.config/hypr/g14" ]]; then
     cp -a -- "$HOME/.config/hypr/g14" "$backup/g14-config"
 fi
 install -d "$HOME/.config/hypr/g14" "$HOME/.config/systemd/user"
+bash "$script_dir/scripts/folio-appearance.sh"
 install -m 0644 "$script_dir/hyprland.lua" "$HOME/.config/hypr/g14/hyprland.lua"
 install -m 0755 "$script_dir/start.sh" "$HOME/.config/hypr/g14/start.sh"
 install -m 0755 "$script_dir/idle.sh" "$HOME/.config/hypr/g14/idle.sh"

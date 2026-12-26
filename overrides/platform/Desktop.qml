@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import ".."
+import "HyprLogic.js" as HyprLogic
 
 // Hyprland backend for the existing Folio DeskState interface.
 DeskState {
@@ -45,14 +46,14 @@ DeskState {
         }
     }
     property Process query: Process {
-        command: ["sh", "-c", "printf '{\"clients\":'; hyprctl -j clients; printf ',\"active\":'; hyprctl -j activewindow; printf '}'"]
+        command: ["sh", "-c", "printf '{\"clients\":'; hyprctl -j clients; printf ',\"active\":'; hyprctl -j activewindow; printf ',\"monitors\":'; hyprctl -j monitors; printf '}'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
                     const state = JSON.parse(text);
                     const clients = state.clients.filter(c => c.mapped !== false);
-                    // Read both lists in one refresh so RingState receives the
-                    // active window and its exact geometry together.
+                    // Focus and visibility must agree with the displayed
+                    // workspace, including when activewindow is stale.
                     const active = String(state.active?.address || "");
                     const key = address => String(address || "").replace(/^0x/i, "").toLowerCase();
                     desktop.windows = clients.map(c => ({
@@ -60,15 +61,15 @@ DeskState {
                         app: String(c.class || ""),
                         title: String(c.title || ""),
                         workspace: String(c.workspace?.name || ""),
-                        focused: key(c.address) === key(active),
-                        visible: !c.hidden,
+                        focused: HyprLogic.visible(c, state.monitors) && key(c.address) === key(active),
+                        visible: HyprLogic.visible(c, state.monitors),
                         urgent: !!c.urgent
                     })).filter(w => w.id && w.workspace);
                     const showing = {};
-                    for (const monitor of Hyprland.monitors.values)
+                    for (const monitor of state.monitors)
                         showing[monitor.name] = monitor.activeWorkspace?.name || "";
                     desktop.showing = showing;
-                    const focused = clients.find(c => key(c.address) === key(active));
+                    const focused = clients.find(c => key(c.address) === key(active) && HyprLogic.visible(c, state.monitors));
                     desktop.inFocus = focused ? {
                         id: focused.address,
                         x: focused.at?.[0] || 0,

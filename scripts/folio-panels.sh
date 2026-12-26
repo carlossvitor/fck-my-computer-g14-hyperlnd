@@ -6,7 +6,9 @@ repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 folio="$HOME/.config/quickshell/folio-hypr"
 state="$HOME/.local/state/g14-hypr-migration"
 files=(TopLine.qml g14/G14Panel.qml g14/G14WifiPanel.qml g14/G14BatteryPanel.qml
-       g14/G14DisplayPanel.qml g14/g14-display.py g14/g14-network.py platform/Machine.qml)
+       g14/G14DisplayPanel.qml g14/g14-display.py g14/g14-network.py platform/Machine.qml platform/HyprLogic.js Theme.qml
+       Ask.qml BottomLine.qml Page.qml ShellState.qml Logic.js RailLogic.js
+       FolioQuickCenter.qml FolioAppearance.qml ThemePreview.qml qmldir shell.qml)
 
 put_file() {
     local source=$1 destination=$2 temp

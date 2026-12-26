@@ -8,12 +8,19 @@ import "platform"
 QtObject {
     id: root
     property var colors: ({})
+    property var appearance: ({})
     property var who: ({})
     readonly property color bg: colors.bg || "#0d0d0e"
     readonly property color fg: colors.fg || "#e6e1d5"
     readonly property color dim: colors.dim || "#8b877d"
     readonly property color faint: colors.surface_alt || "#343330"
     readonly property color signal: colors.red || "#ff4a2b"
+    readonly property color accent: colors.accent || fg
+    readonly property color artInk: colors.art_ink || accent
+    readonly property color surface: colors.surface || bg
+    readonly property color desktopBg: colors.desktop_bg || bg
+    readonly property string wallpaper: appearance.wallpaper_uri || ""
+    readonly property var themes: appearance.themes || []
     readonly property string mono: "Departure Mono"
     readonly property string serif: "Newsreader"
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
@@ -49,6 +56,19 @@ QtObject {
                 root.colors = JSON.parse(text());
             } catch (error) {
                 console.warn("Folio palette:", error);
+            }
+        }
+    }
+    property FileView appearanceFile: FileView {
+        path: root.configHome + "/folio/appearance.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root.appearance = JSON.parse(text());
+            } catch (error) {
+                console.warn("Folio appearance:", error);
             }
         }
     }

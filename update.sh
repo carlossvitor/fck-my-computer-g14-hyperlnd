@@ -40,9 +40,11 @@ cp -a -- "$script_dir/glyph-shot" "$shot"
 base64 -d "$script_dir/glyph-shot/components/shaders/dots.frag.qsb.b64" > "$shot/components/shaders/dots.frag.qsb"
 install -m 0644 "$script_dir/glyph-shot-hypr.service" "$shot_service"
 systemctl --user daemon-reload
+bash "$script_dir/scripts/folio-appearance.sh"
 install -m 0644 "$script_dir/hyprland.lua" "$config"
 install -m 0755 "$script_dir/g14-hypr-session" "$session"
 install -m 0755 "$script_dir/start.sh" "$start"
+install -m 0644 "$script_dir/overrides/platform/HyprLogic.js" "$(dirname "$desktop")/HyprLogic.js"
 install -m 0644 "$script_dir/overrides/platform/Desktop.qml" "$desktop"
 install -m 0644 "$script_dir/overrides/RingState.qml" "$ring"
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then

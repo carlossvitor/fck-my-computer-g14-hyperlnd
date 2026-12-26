@@ -35,6 +35,9 @@ hl.config({
     misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
 })
 
+-- Shared desktop palette, managed by folio-theme.
+dofile((os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/hypr/g14/theme.lua")
+
 -- Kitty may request maximization at startup. Keep it in the tiled layout.
 hl.window_rule({ match = { class = "kitty" }, tile = true, suppress_event = "maximize" })
 
@@ -54,9 +57,14 @@ local function cmd(command)
 end
 local home = os.getenv("HOME")
 local menu = home .. "/.local/bin/desktop-menu-hypr"
+hl.bind("SUPER + CTRL + T", cmd(home .. "/.local/bin/folio-theme menu"))
 
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
+local codex_panel = dofile(home .. "/.config/hypr/g14/codex-workspace.lua")
+hl.bind("SUPER + Return", codex_panel.open_terminal)
+hl.gesture({ fingers = 3, direction = "up", action = codex_panel.show })
+hl.gesture({ fingers = 3, direction = "down", action = codex_panel.hide })
+
 hl.bind("SUPER + Space", cmd(menu .. " launcher"))
 hl.bind("SUPER + Tab", cmd(menu .. " launcher"))
 hl.bind("SUPER + W", cmd("helium-browser"))
@@ -69,11 +77,11 @@ if hl.plugin and hl.plugin.hymission then
     end)
 end
 hl.bind("CTRL + Q", hl.dsp.window.close())
-hl.bind("SUPER + F", hl.dsp.window.fullscreen())
-hl.bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
-hl.bind("SUPER + ALT + Space", hl.dsp.window.float())
-hl.bind("SUPER + SHIFT + Space", hl.dsp.window.float())
-hl.bind("SUPER + C", hl.dsp.window.center())
+hl.bind("SUPER + F", codex_panel.outside(hl.dsp.window.fullscreen()))
+hl.bind("SUPER + ALT + F", codex_panel.outside(hl.dsp.window.fullscreen({ mode = "maximized" })))
+hl.bind("SUPER + ALT + Space", codex_panel.outside(hl.dsp.window.float()))
+hl.bind("SUPER + SHIFT + Space", codex_panel.outside(hl.dsp.window.float()))
+hl.bind("SUPER + C", codex_panel.outside(hl.dsp.window.center()))
 hl.bind("SUPER + B", hl.dsp.layout("preselect r"))
 hl.bind("SUPER + V", hl.dsp.layout("preselect d"))
 hl.bind("SUPER + Minus", hl.dsp.workspace.toggle_special("scratchpad"))
@@ -141,10 +149,10 @@ hl.bind("ALT + SHIFT + H", cmd("wtype -M alt -M shift -k Left -m shift -m alt"))
 hl.bind("ALT + SHIFT + J", cmd("wtype -M ctrl -k Tab -m ctrl"))
 hl.bind("ALT + SHIFT + K", cmd("wtype -M ctrl -M shift -k Tab -m shift -m ctrl"))
 hl.bind("ALT + SHIFT + L", cmd("wtype -M alt -M shift -k Right -m shift -m alt"))
-hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
-hl.bind("SUPER + Z", hl.dsp.window.drag(), { mouse = true })
-hl.bind("SUPER + X", hl.dsp.window.resize(), { mouse = true })
+hl.bind("SUPER + mouse:272", codex_panel.outside(hl.dsp.window.drag()), { mouse = true })
+hl.bind("SUPER + mouse:273", codex_panel.outside(hl.dsp.window.resize()), { mouse = true })
+hl.bind("SUPER + Z", codex_panel.outside(hl.dsp.window.drag()), { mouse = true })
+hl.bind("SUPER + X", codex_panel.outside(hl.dsp.window.resize()), { mouse = true })
 
 -- Manual grouping, matching the G14's former swayr shortcut.
 hl.bind("SUPER + G", function()

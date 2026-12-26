@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aparência do Folio
+Comment=Escolher tema, fundo interativo e wallpaper
+Exec=sh -c "exec ~/.local/bin/folio-theme menu"
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=tema;temas;cores;aparencia;appearance;wallpaper;fundo;

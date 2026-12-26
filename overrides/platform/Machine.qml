@@ -6,7 +6,6 @@ import Quickshell.Services.UPower
 
 Scope {
     id: machine
-    property var history: []
     readonly property var cell: UPower.displayDevice
     readonly property string activeProfile: profileFile.text().trim()
     readonly property var profiles: choicesFile.text().trim().split(/\s+/).filter(
@@ -62,16 +61,6 @@ Scope {
         id: choicesFile
         path: "/sys/firmware/acpi/platform_profile_choices"
         printErrors: false
-    }
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            if (machine.battery)
-                machine.history = machine.history.slice(-23).concat(machine.cell.percentage);
-        }
     }
     Timer {
         interval: 2000
