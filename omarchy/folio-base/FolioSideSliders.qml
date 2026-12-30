@@ -254,7 +254,7 @@ Surface {
                 id: volume
                 label: "Volume"
                 symbol: Sound.muted ? "muted" : "volume"
-                stateText: !Sound.available ? "Saída de áudio indisponível" : Sound.muted ? "Silenciado" : Math.round(Sound.volume * 100) + "%"
+                stateText: !Sound.available ? "Audio output unavailable" : Sound.muted ? "Muted" : Math.round(Sound.volume * 100) + "%"
                 enabled: Sound.available
                 value: Sound.muted ? 0 : Math.max(0, Math.min(100, Sound.volume * 100))
                 onMoved: {
@@ -267,9 +267,9 @@ Surface {
 
             ControlRail {
                 id: light
-                label: "Brilho da tela"
+                label: "Screen brightness"
                 symbol: "sun"
-                stateText: panel.brightnessError ? "Falha ao alterar o brilho" : enabled ? panel.brightness + "%" : "Controle de brilho indisponível"
+                stateText: panel.brightnessError ? "Could not change brightness" : enabled ? panel.brightness + "%" : "Brightness control unavailable"
                 enabled: panel.backlight !== ""
                 from: 1
                 value: Math.max(1, panel.brightness)

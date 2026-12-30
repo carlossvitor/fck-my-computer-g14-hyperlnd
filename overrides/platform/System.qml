@@ -40,7 +40,9 @@ QtObject {
     }
     function power(what: string): void {
         const commands = {
-            sleep: ["systemctl", "suspend"],
+            sleep: Quickshell.shellDir.endsWith("/folio-hypr")
+                ? ["bash", home + "/.config/hypr/g14/idle.sh", "--suspend"]
+                : ["systemctl", "suspend"],
             logout: ["hyprctl", "dispatch", "hl.dsp.exit()"],
             restart: ["systemctl", "reboot"],
             shutdown: ["systemctl", "poweroff"]

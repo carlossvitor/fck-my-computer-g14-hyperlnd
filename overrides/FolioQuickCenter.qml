@@ -24,7 +24,6 @@ Surface {
     property bool audioOpen: false
     property bool noticesOpen: false
     property bool settingsOpen: false
-    property bool stayAwake: false
     property bool oled: false
     property bool recording: false
     property string recordError: ""
@@ -45,10 +44,6 @@ Surface {
     }
     PwObjectTracker {
         objects: central.input ? [central.input] : []
-    }
-    IdleInhibitor {
-        window: central
-        enabled: central.stayAwake && central.visible
     }
 
     function dismiss(): void {
@@ -94,10 +89,10 @@ Surface {
         onExited: function(code, status) {
             recordingDelay.stop();
             if (central.recording && (code === 0 || status === 1)) {
-                Quickshell.execDetached(["notify-send", "Folio · gravação", "Gravação encerrada. Confira a pasta Gravações."]);
+                Quickshell.execDetached(["notify-send", "Folio · screen recording", "Recording finished. Check the Gravações folder in your videos directory."]);
             } else if (code !== 0) {
-                central.recordError = "Não foi possível gravar. Verifique se wf-recorder está instalado.";
-                Quickshell.execDetached(["notify-send", "Folio · gravação", central.recordError]);
+                central.recordError = "Could not record. Check whether wf-recorder is installed.";
+                Quickshell.execDetached(["notify-send", "Folio · screen recording", central.recordError]);
             }
             central.recording = false;
         }
@@ -109,7 +104,7 @@ Surface {
             if (!capture.running)
                 return;
             central.recording = true;
-            Quickshell.execDetached(["notify-send", "Folio · gravação", "Gravando a tela. Abra a central para parar."]);
+            Quickshell.execDetached(["notify-send", "Folio · screen recording", "Recording your screen. Open Quick Settings to stop."]);
         }
     }
 
@@ -344,16 +339,16 @@ Surface {
                             Layout.fillWidth: true
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                Heading { text: "Notificações" }
+                                Heading { text: "Notifications" }
                                 Caption {
                                     Layout.fillWidth: true
-                                    text: Notices.history.length === 0 ? "Tudo em dia"
-                                        : Notices.history.length + (Notices.history.length === 1 ? " aviso" : " avisos")
+                                    text: Notices.history.length === 0 ? "You're all caught up"
+                                        : Notices.history.length + (Notices.history.length === 1 ? " notification" : " notifications")
                                 }
                             }
                             Action {
                                 enabled: Notices.history.length > 0
-                                text: central.noticesOpen ? "Recolher" : "Ver"
+                                text: central.noticesOpen ? "Hide" : "Show"
                                 onClicked: central.noticesOpen = !central.noticesOpen
                             }
                         }
@@ -388,14 +383,14 @@ Surface {
                                     }
                                     Action {
                                         text: "×"
-                                        Accessible.name: "Dispensar notificação"
+                                        Accessible.name: "Dismiss notification"
                                         onClicked: Notices.forget(note.index)
                                     }
                                 }
                             }
                             Action {
                                 Layout.alignment: Qt.AlignRight
-                                text: "Limpar histórico"
+                                text: "Clear history"
                                 onClicked: Notices.clear()
                             }
                         }
@@ -409,7 +404,7 @@ Surface {
                         id: controls
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
                         spacing: 6
-                        Heading { text: "Controles rápidos" }
+                        Heading { text: "Quick Settings" }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 5
@@ -417,7 +412,7 @@ Surface {
                                 text: "Bluetooth"
                                 glyph: "bluetooth"
                                 Accessible.name: text
-                                Accessible.description: "Abre os dispositivos. Clique direito desliga o Bluetooth."
+                                Accessible.description: "Open Bluetooth devices. Right-click to turn Bluetooth off."
                                 active: central.bluetoothOpen || bluetooth.enabledRadio
                                 onClicked: central.toggleBluetoothPanel()
                                 TapHandler {
@@ -430,14 +425,14 @@ Surface {
                                 }
                             }
                             Tile {
-                                text: "Saídas de áudio"
+                                text: "Audio outputs"
                                 glyph: "speaker"
                                 Accessible.name: text
                                 active: central.audioOpen
                                 onClicked: central.toggleAudioPanel()
                             }
                             Tile {
-                                text: central.mic?.muted ? "Ativar microfone" : "Silenciar microfone"
+                                text: central.mic?.muted ? "Unmute microphone" : "Mute microphone"
                                 glyph: central.mic?.muted ? "muted" : "mic"
                                 Accessible.name: text
                                 enabled: central.mic !== null
@@ -445,28 +440,28 @@ Surface {
                                 onClicked: central.mic.muted = !central.mic.muted
                             }
                             Tile {
-                                text: "Não perturbe"
+                                text: "Do Not Disturb"
                                 glyph: "quiet"
                                 Accessible.name: text
                                 active: Notices.quiet
                                 onClicked: Notices.quiet = !Notices.quiet
                             }
                             Tile {
-                                text: capture.running ? "Parar gravação" : "Gravar tela"
+                                text: capture.running ? "Stop recording" : "Record screen"
                                 glyph: capture.running ? "stop" : "record"
                                 Accessible.name: text
                                 alert: central.recording
                                 onClicked: central.toggleRecording()
                             }
                             Tile {
-                                text: "Manter acordado"
+                                text: "Keep awake"
                                 glyph: "cup"
                                 Accessible.name: text
-                                active: central.stayAwake
-                                onClicked: central.stayAwake = !central.stayAwake
+                                active: ShellState.stayAwake
+                                onClicked: ShellState.stayAwake = !ShellState.stayAwake
                             }
                             Tile {
-                                text: "Ajustes"
+                                text: "Settings"
                                 glyph: "settings"
                                 Accessible.name: text
                                 active: central.settingsOpen
@@ -475,7 +470,7 @@ Surface {
                         }
                         Caption {
                             Layout.fillWidth: true
-                            text: central.recordError || (central.recording ? "● Gravando a tela" : central.stayAwake ? "Inatividade pausada" : "")
+                            text: central.recordError || (central.recording ? "● Recording screen" : ShellState.stayAwake ? "Idle timeout paused" : "")
                             visible: text !== ""
                         }
                         Item {
@@ -512,11 +507,11 @@ Surface {
                                 spacing: 5
                                 readonly property var sinks: Pipewire.nodes.values.filter(node => node.isSink && !node.isStream && node.audio)
 
-                                Heading { text: "Saídas de áudio" }
+                                Heading { text: "Audio outputs" }
                                 Caption {
                                     Layout.fillWidth: true
                                     visible: !Pipewire.ready || audioOutputs.sinks.length === 0
-                                    text: Pipewire.ready ? "Nenhuma saída disponível" : "Aguardando o PipeWire…"
+                                    text: Pipewire.ready ? "No audio outputs available" : "Waiting for PipeWire…"
                                 }
                                 ListView {
                                     id: sinkList
@@ -538,7 +533,7 @@ Surface {
                                         active: Pipewire.defaultAudioSink === modelData
                                         text: active ? "✓ " + label : label
                                         Accessible.name: label
-                                        Accessible.description: active ? "Saída padrão" : "Definir como saída padrão"
+                                        Accessible.description: active ? "Default output" : "Set as default output"
                                         onClicked: Pipewire.preferredDefaultAudioSink = modelData
                                     }
                                 }
@@ -554,7 +549,7 @@ Surface {
                     ColumnLayout {
                         id: appearance
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
-                        Heading { text: "Aparência da central" }
+                        Heading { text: "Quick Settings appearance" }
                         RowLayout {
                             Layout.fillWidth: true
                             Action { text: "Folio"; active: !central.oled; Layout.fillWidth: true; onClicked: central.oled = false }

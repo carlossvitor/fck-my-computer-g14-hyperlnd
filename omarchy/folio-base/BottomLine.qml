@@ -266,7 +266,7 @@ Surface {
                     screen: line.screen
                     link: true
                     width: almanac.cell * 5
-                    text: Qt.formatDate(line.month, "MMMM yyyy")
+                    text: Qt.locale("en_GB").toString(line.month, "MMMM yyyy")
                     onPressed: line.month = new Date()
                 }
                 Small {
@@ -348,7 +348,7 @@ Surface {
                 useFolioLabelSize: true
                 screen: line.screen
                 lit: false
-                text: Qt.formatDateTime(clock.date, "dddd d MMMM") + " · week " + RailLogic.isoWeek(clock.date)
+                text: Qt.locale("en_GB").toString(clock.date, "dddd d MMMM") + " · week " + RailLogic.isoWeek(clock.date)
             }
         }
     }

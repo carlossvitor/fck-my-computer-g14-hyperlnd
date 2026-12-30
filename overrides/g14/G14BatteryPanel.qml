@@ -6,8 +6,8 @@ import "../platform"
 G14Panel {
     id: panel
     signal switchToDisplay()
-    title: "Bateria"
-    subtitle: Machine.battery?.detail ?? "Bateria indisponível"
+    title: "Battery"
+    subtitle: Machine.battery?.detail ?? "Battery unavailable"
     glyph: Machine.battery?.charging ? "󰂄" : "󰁹"
     readout: Machine.battery?.percent ?? "—"
     switchLabel: "TELA  →"
@@ -101,7 +101,7 @@ G14Panel {
         }
         onExited: (code, status) => {
             if (code !== 0 && !panel.message)
-                panel.message = "O asusd recusou o ajuste.";
+                panel.message = "asusd rejected the change.";
             Machine.refreshProfile();
             chargeLimit.reload();
         }
@@ -126,27 +126,27 @@ G14Panel {
             columnSpacing: 16
             G14Panel.Metric {
                 width: (parent.width - 16) / 2
-                label: "Capacidade"
+                label: "Capacity"
                 value: Machine.cell.energyCapacity > 0 ? Machine.cell.energyCapacity.toFixed(1) + " Wh" : "—"
             }
             G14Panel.Metric {
                 width: (parent.width - 16) / 2
-                label: "Saúde"
+                label: "Health"
                 value: Machine.cell.healthSupported ? Math.round(Machine.cell.healthPercentage * 100) + "%" : "—"
             }
             G14Panel.Metric {
                 width: (parent.width - 16) / 2
-                label: Machine.battery?.spending ? "Restante" : "Até carga"
+                label: Machine.battery?.spending ? "Remaining" : "Until full"
                 value: panel.duration(panel.timeLeft)
             }
             G14Panel.Metric {
                 width: (parent.width - 16) / 2
-                label: "Potência"
+                label: "Power"
                 value: Machine.cell.changeRate > 0 ? Machine.cell.changeRate.toFixed(1) + " W" : "—"
             }
         },
         G14Panel.Divider {},
-        G14Panel.Section { text: "Histórico de carga" },
+        G14Panel.Section { text: "Charge history" },
         Row {
             width: parent.width
             height: 38
@@ -177,7 +177,7 @@ G14Panel {
                             const start = Qt.formatTime(new Date(data.time), "HH:mm");
                             const end = Qt.formatTime(new Date(data.time + 3600000), "HH:mm");
                             panel.hourDetail = !hovered ? "" : start + " - " + end
-                                + (data.level === null ? " · Sem amostras"
+                                + (data.level === null ? " · No samples"
                                     : " · " + Math.round(data.level) + "% · +" + data.gained.toFixed(1)
                                         + " / −" + data.used.toFixed(1) + " p.p.");
                         }
@@ -187,12 +187,12 @@ G14Panel {
         },
         G14Panel.Reading {
             text: panel.hourDetail || (panel.history.some(hour => hour.level !== null)
-                ? "Últimas 24 h · traço inferior indica carga"
-                : "Sem histórico de carga disponível")
+                ? "Last 24 hours · bottom line shows charging"
+                : "No charge history available")
             font.pixelSize: 10
         },
         G14Panel.Divider { visible: panel.canLimit },
-        G14Panel.Section { visible: panel.canLimit; text: "Limite de carga" },
+        G14Panel.Section { visible: panel.canLimit; text: "Charge limit" },
         Row {
             visible: panel.canLimit
             spacing: 5
@@ -213,13 +213,13 @@ G14Panel {
             G14Panel.Action {
                 visible: panel.limit < 100
                 pill: true
-                text: "Carga única"
+                text: "Charge to full once"
                 enabled: !setBattery.running
                 onClicked: setBattery.exec(["asusctl", "battery", "oneshot"])
             }
         },
         G14Panel.Divider {},
-        G14Panel.Section { text: "Perfil de energia" },
+        G14Panel.Section { text: "Power profile" },
         Flow {
             width: parent.width
             spacing: 5

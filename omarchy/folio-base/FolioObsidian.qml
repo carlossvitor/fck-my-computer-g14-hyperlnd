@@ -36,7 +36,7 @@ Surface {
     property string deleteKey: ""
     readonly property var notes: vaultData.notes ?? []
     readonly property var tasks: vaultData.tasks ?? []
-    readonly property var groups: ["Atrasadas", "Hoje", "Próximas", "Sem prazo"]
+    readonly property var groups: ["Overdue", "Today", "Upcoming", "No due date"]
     property var openGroups: defaultGroups()
     readonly property var taskItems: {
         const rows = [];
@@ -53,8 +53,8 @@ Surface {
     readonly property color fill: Qt.tint(Theme.bg, Qt.alpha(Theme.fg, 0.06))
     readonly property string helper: Theme.configHome + "/quickshell/folio/folio_obsidian.py"
     readonly property var priorities: [
-        {symbol: "", label: "Normal"}, {symbol: "🔺", label: "Máxima"}, {symbol: "⏫", label: "Alta"},
-        {symbol: "🔼", label: "Média"}, {symbol: "🔽", label: "Baixa"}, {symbol: "⏬", label: "Mínima"}
+        {symbol: "", label: "Normal"}, {symbol: "🔺", label: "Highest"}, {symbol: "⏫", label: "High"},
+        {symbol: "🔼", label: "Medium"}, {symbol: "🔽", label: "Low"}, {symbol: "⏬", label: "Lowest"}
     ]
 
     Component.onCompleted: console.info("FOLIO_NOTAS_TAREFAS_READY")
@@ -66,7 +66,7 @@ Surface {
     }
 
     function defaultGroups(): var {
-        return {"Atrasadas": true, "Hoje": true, "Próximas": false, "Sem prazo": true};
+        return {"Overdue": true, "Today": true, "Upcoming": false, "No due date": true};
     }
 
     function toggleGroup(group): void {
@@ -100,7 +100,7 @@ Surface {
         if (Qt.openUrlExternally("obsidian://open?path=" + encodeURIComponent(path)))
             close();
         else
-            message = "O sistema não abriu o Obsidian.";
+            message = "Could not open Obsidian.";
     }
 
     function begin(row): void {
@@ -152,7 +152,7 @@ Surface {
             deleteKey = "";
         } else {
             deleteKey = row.key;
-            message = "Clique no ✓ para mover a nota à lixeira.";
+            message = "Click ✓ to move the note to Trash.";
         }
     }
 
@@ -166,7 +166,7 @@ Surface {
             deleteKey = "";
         } else {
             deleteKey = row.token;
-            message = "Clique no ✓ para remover a tarefa. Uma cópia será guardada.";
+            message = "Click ✓ to remove the task. A copy will be saved.";
         }
     }
 
@@ -238,7 +238,7 @@ Surface {
         }
         onExited: function(exitCode, exitStatus) {
             if (exitCode !== 0 && !received)
-                sidebar.message = "O leitor do Obsidian falhou.";
+                sidebar.message = "Could not read Obsidian data.";
         }
         stdout: StdioCollector {
             onStreamFinished: {
@@ -252,10 +252,10 @@ Surface {
                     } else {
                         sidebar.vaultData = result;
                         sidebar.clearDraft();
-                        sidebar.message = writer.operation === "copy-note" ? "Nota copiada." : "";
+                        sidebar.message = writer.operation === "copy-note" ? "Note copied." : "";
                     }
                 } catch (_) {
-                    sidebar.message = "Sem resposta do leitor do Obsidian.";
+                    sidebar.message = "No response from the Obsidian reader.";
                 }
             }
         }
@@ -313,7 +313,7 @@ Surface {
             RowLayout {
                 Layout.fillWidth: true
                 Repeater {
-                    model: ["Notas " + sidebar.notes.length, "Tarefas " + sidebar.tasks.length]
+                    model: ["Notes " + sidebar.notes.length, "Tasks " + sidebar.tasks.length]
                     delegate: PanelButton {
                         id: tabButton
                         required property int index
@@ -336,7 +336,7 @@ Surface {
             PanelButton {
                 Layout.fillWidth: true
                 visible: !sidebar.composing && !!(sidebar.tab === 0 ? sidebar.vaultData.vault : sidebar.vaultData.taskfile)
-                text: sidebar.tab === 0 ? "Nova nota…" : "Nova tarefa…"
+                text: sidebar.tab === 0 ? "New note…" : "New task…"
                 onClicked: sidebar.begin(null)
             }
 
@@ -348,7 +348,7 @@ Surface {
                 PanelField {
                     id: titleInput
                     Layout.fillWidth: true
-                    placeholderText: sidebar.tab === 0 ? "Escreva uma nota…" : "Título da tarefa"
+                    placeholderText: sidebar.tab === 0 ? "Write a note…" : "Task title"
                     readOnly: !!sidebar.entry
                     selectByMouse: true
                     onAccepted: if (sidebar.tab === 0) sidebar.submit()
@@ -361,7 +361,7 @@ Surface {
                     PanelField {
                         id: dateInput
                         Layout.fillWidth: true
-                        placeholderText: "Prazo · AAAA-MM-DD"
+                        placeholderText: "Due date · YYYY-MM-DD"
                         selectByMouse: true
                         onAccepted: sidebar.submit()
                         Keys.onEscapePressed: sidebar.clearDraft()
@@ -438,9 +438,9 @@ Surface {
 
                 RowLayout {
                     Layout.alignment: Qt.AlignRight
-                    PanelButton { text: "Cancelar"; onClicked: sidebar.clearDraft() }
+                    PanelButton { text: "Cancel"; onClicked: sidebar.clearDraft() }
                     PanelButton {
-                        text: "Salvar"
+                        text: "Save"
                         selected: true
                         enabled: !writer.running && titleInput.text.trim() !== ""
                         onClicked: sidebar.submit()
@@ -452,7 +452,7 @@ Surface {
                 Layout.fillWidth: true
                 visible: text !== ""
                 text: sidebar.message || sidebar.vaultData.error
-                    || (sidebar.tab === 1 && sidebar.vaultData.vault && !sidebar.vaultData.taskfile ? "TaskForge indisponível neste cofre." : "")
+                    || (sidebar.tab === 1 && sidebar.vaultData.vault && !sidebar.vaultData.taskfile ? "TaskForge is unavailable in this vault." : "")
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
                 color: Theme.dim
@@ -517,7 +517,7 @@ Surface {
                                     text: row.modelData.recurring ? "↻" : "○"
                                     enabled: !writer.running
                                     Controls.ToolTip.visible: hovered
-                                    Controls.ToolTip.text: row.modelData.recurring ? "Concluir recorrência no Obsidian" : "Concluir tarefa"
+                                    Controls.ToolTip.text: row.modelData.recurring ? "Complete recurring task in Obsidian" : "Complete task"
                                     onClicked: sidebar.toggleTask(row.modelData)
                                 }
 
@@ -541,7 +541,7 @@ Surface {
                                         textFormat: Text.PlainText
                                         elide: Text.ElideRight
                                         text: sidebar.tab === 0
-                                            ? new Date(row.modelData.updated * 1000).toLocaleString(Qt.locale(), "dd/MM/yyyy HH:mm")
+                                            ? new Date(row.modelData.updated * 1000).toLocaleString(Qt.locale("en_GB"), "dd/MM/yyyy HH:mm")
                                             : [row.modelData.due ? row.modelData.due.split("-").reverse().join("/") : "",
                                                row.modelData.priority ? sidebar.vaultData.priorities?.[row.modelData.priority] : ""].filter(x => x).join(" · ")
                                         color: Theme.dim
@@ -555,7 +555,7 @@ Surface {
                                     text: "⧉"
                                     enabled: !writer.running
                                     Controls.ToolTip.visible: hovered
-                                    Controls.ToolTip.text: "Copiar a nota"
+                                    Controls.ToolTip.text: "Copy note"
                                     onClicked: sidebar.send("copy-note", {key: row.modelData.key})
                                 }
                                 PanelButton {
@@ -564,7 +564,7 @@ Surface {
                                     selected: !!row.modelData.pinned
                                     enabled: !writer.running
                                     Controls.ToolTip.visible: hovered
-                                    Controls.ToolTip.text: "Fixar ou desafixar"
+                                    Controls.ToolTip.text: "Pin or unpin"
                                     onClicked: sidebar.send("pin", {key: row.modelData.key})
                                 }
                                 PanelButton {
@@ -572,7 +572,7 @@ Surface {
                                     text: sidebar.deleteKey === row.modelData.key ? "✓" : "⌫"
                                     enabled: !writer.running
                                     Controls.ToolTip.visible: hovered
-                                    Controls.ToolTip.text: "Mover nota rápida à lixeira"
+                                    Controls.ToolTip.text: "Move quick note to Trash"
                                     onClicked: sidebar.trashNote(row.modelData)
                                 }
                                 PanelButton {
@@ -580,7 +580,7 @@ Surface {
                                     text: "⚑"
                                     enabled: !writer.running
                                     Controls.ToolTip.visible: hovered
-                                    Controls.ToolTip.text: "Editar prioridade e prazo"
+                                    Controls.ToolTip.text: "Edit priority and due date"
                                     onClicked: sidebar.begin(row.modelData)
                                 }
                                 PanelButton {
@@ -588,7 +588,7 @@ Surface {
                                     text: sidebar.deleteKey === row.modelData.token ? "✓" : "⌫"
                                     enabled: !writer.running
                                     Controls.ToolTip.visible: hovered
-                                    Controls.ToolTip.text: "Remover tarefa"
+                                    Controls.ToolTip.text: "Remove task"
                                     onClicked: sidebar.removeTask(row.modelData)
                                 }
 

@@ -7,15 +7,15 @@ import Quickshell.Io
 G14Panel {
     id: panel
     signal switchToBattery()
-    title: output ? (output.name.startsWith("eDP") ? "Tela integrada" : output.name) : "Tela"
+    title: output ? (output.name.startsWith("eDP") ? "Built-in display" : output.name) : "Display"
     subtitle: {
         if (readFailed)
-            return "Não foi possível consultar o Hyprland";
+            return "Could not query Hyprland";
         if (!readable)
-            return "Lendo telas…";
+            return "Detecting displays…";
         if (!output)
-            return "Nenhuma tela detectada";
-        return output.active ? output.mode.replace("@", " · ") + " Hz" : "Tela inativa";
+            return "No displays detected";
+        return output.active ? output.mode.replace("@", " · ") + " Hz" : "Display inactive";
     }
     glyph: output?.name.startsWith("eDP") ? "󰌢" : "󰍹"
     switchLabel: "←  BATERIA"
@@ -42,16 +42,55 @@ G14Panel {
         return found ? reported : [current].concat(reported);
     }
     readonly property string selectedMode: output?.mode ?? ""
+    readonly property bool logicalModeActive: !!output?.logicalMode && selectedMode === output.logicalMode
     readonly property var resolutions: [...new Set(modes.map(mode => mode.split("@")[0]))]
     readonly property var refreshRates: modes.filter(mode => mode.split("@")[0] === selectedMode.split("@")[0])
     readonly property var activeOutputs: outputs.filter(item => item.active)
+    readonly property var referenceOutputs: activeOutputs.filter(item => item.name !== output?.name)
+    property string referenceName: ""
+    readonly property var referenceOutput: referenceOutputs.find(item => item.name === referenceName) ?? referenceOutputs[0]
     readonly property bool canBrightness: !!output?.name.startsWith("eDP") && brightness !== null
 
     function nextOutput(offset): void {
-        const index = outputs.indexOf(output);
+        const index = outputs.findIndex(item => item.name === output?.name);
         outputName = outputs[(index + offset + outputs.length) % outputs.length].name;
     }
-    readonly property bool editing: readable && output?.active && !pending && !preview.running
+    readonly property bool canPreview: readable && !pending && !preview.running
+    readonly property bool editing: canPreview && !!output?.active
+
+    function logicalWidth(item): real {
+        return (item.transform % 2 ? item.height : item.width) / item.scale;
+    }
+
+    function logicalHeight(item): real {
+        return (item.transform % 2 ? item.width : item.height) / item.scale;
+    }
+
+    function moveOutput(item, x, y): void {
+        x = Math.round(x);
+        y = Math.round(y);
+        if (!canPreview || !item.active || (x === item.x && y === item.y))
+            return;
+        outputName = item.name;
+        message = "";
+        preview.exec(["python3", helper, "test", item.name, item.mode, String(item.scale),
+                      String(item.transform), String(x), String(y)]);
+    }
+
+    function placeOutput(direction): void {
+        const reference = referenceOutput;
+        if (!editing || !reference)
+            return;
+        let x = reference.x;
+        let y = reference.y;
+        switch (direction) {
+        case "left": x -= logicalWidth(output); break;
+        case "right": x += logicalWidth(reference); break;
+        case "above": y -= logicalHeight(output); break;
+        case "below": y += logicalHeight(reference); break;
+        }
+        moveOutput(output, x, y);
+    }
 
     function refresh(): void {
         if (!readState.running)
@@ -81,9 +120,14 @@ G14Panel {
             return;
         const candidates = modes.filter(mode => mode.startsWith(resolution + "@"));
         const sameRefresh = candidates.find(mode => mode.split("@")[1] === selectedMode.split("@")[1]);
+        const mode = sameRefresh ?? candidates[0];
+        if (mode === output.logicalMode) {
+            beginPreview(mode, 1);
+            return;
+        }
         const dimensions = resolution.split("x").map(Number);
         const scale = dimensions.every(dimension => dimension % output.scale === 0) ? output.scale : 1;
-        beginPreview(sameRefresh ?? candidates[0], scale);
+        beginPreview(mode, scale);
     }
 
     onPendingChanged: {
@@ -159,7 +203,7 @@ G14Panel {
         }
         onExited: code => {
             if (code !== 0 && !panel.message)
-                panel.message = "Não foi possível iniciar a prévia de tela.";
+                panel.message = "Could not start the display preview.";
             panel.refresh();
         }
     }
@@ -174,7 +218,7 @@ G14Panel {
         }
         onExited: code => {
             if (code !== 0 && !panel.message)
-                panel.message = "Não foi possível aplicar o ajuste.";
+                panel.message = "Could not apply the setting.";
             panel.refresh();
         }
     }
@@ -186,7 +230,7 @@ G14Panel {
             enabled: !panel.pending && !preview.running
             pill: true
             text: "‹"
-            Accessible.name: "Tela anterior"
+            Accessible.name: "Previous display"
             onClicked: panel.nextOutput(-1)
         },
         G14Panel.Action {
@@ -195,7 +239,7 @@ G14Panel {
             enabled: !panel.pending && !preview.running
             pill: true
             text: "›"
-            Accessible.name: "Próxima tela"
+            Accessible.name: "Next display"
             onClicked: panel.nextOutput(1)
         }
     ]
@@ -204,7 +248,7 @@ G14Panel {
         G14Panel.Divider { visible: panel.pending !== null },
         G14Panel.Reading {
             visible: panel.pending !== null
-            text: panel.pending ? "Manter ajuste em " + panel.pending.name + "? Reversão em " + panel.pending.seconds + " s." : ""
+            text: panel.pending ? "Keep changes on " + panel.pending.name + "? Reverting in " + panel.pending.seconds + " s." : ""
         },
         Row {
             visible: panel.pending !== null
@@ -213,17 +257,17 @@ G14Panel {
                 pill: true
                 accent: true
                 enabled: !change.running
-                text: "Manter ajuste"
+                text: "Keep changes"
                 onClicked: panel.respond("keep")
             }
             G14Panel.Action {
                 pill: true
                 enabled: !change.running
-                text: "Reverter"
+                text: "Revert (Esc)"
                 onClicked: panel.respond("revert")
             }
         },
-        G14Panel.Section { visible: panel.canBrightness; text: "Brilho" },
+        G14Panel.Section { visible: panel.canBrightness; text: "Brightness" },
         Row {
             width: parent.width
             spacing: 8
@@ -272,7 +316,7 @@ G14Panel {
             }
         },
         G14Panel.Divider { visible: panel.output?.active ?? false },
-        G14Panel.Section { visible: panel.output?.active ?? false; text: "Escala" },
+        G14Panel.Section { visible: panel.output?.active ?? false; text: "Scale" },
         Flow {
             width: parent.width
             visible: panel.output?.active ?? false
@@ -281,6 +325,8 @@ G14Panel {
                 model: {
                     if (!panel.selectedMode)
                         return [];
+                    if (panel.logicalModeActive)
+                        return [1];
                     const dimensions = panel.selectedMode.split("@")[0].split("x").map(Number);
                     const active = panel.output.scale;
                     const options = [1, 1.25, 1.5, 1.75, 2, 2.5, 3].filter(
@@ -302,7 +348,7 @@ G14Panel {
                 }
             }
         },
-        G14Panel.Section { visible: panel.resolutions.length > 0; text: "Resolução" },
+        G14Panel.Section { visible: panel.resolutions.length > 0; text: "Resolution" },
         Flow {
             width: parent.width
             spacing: 5
@@ -313,12 +359,12 @@ G14Panel {
                     pill: true
                     checked: panel.selectedMode.startsWith(modelData + "@")
                     enabled: panel.editing
-                    text: modelData.replace("x", "×")
+                    text: modelData.replace("x", "×") + (panel.output?.logicalMode?.startsWith(modelData + "@") ? " stretched" : "")
                     onClicked: panel.chooseResolution(modelData)
                 }
             }
         },
-        G14Panel.Section { visible: panel.refreshRates.length > 0; text: "Taxa de atualização" },
+        G14Panel.Section { visible: panel.refreshRates.length > 0; text: "Refresh rate" },
         Flow {
             width: parent.width
             spacing: 5
@@ -329,7 +375,7 @@ G14Panel {
                     pill: true
                     checked: panel.matchesCurrentMode(modelData)
                     enabled: panel.editing
-                    text: Number(modelData.split("@")[1]).toLocaleString(Qt.locale(), "f", 2).replace(/[,\.]00$/, "") + " Hz"
+                    text: Number(modelData.split("@")[1]).toLocaleString(Qt.locale("en_GB"), "f", 2).replace(/[,\.]00$/, "") + " Hz"
                     onClicked: {
                         if (!checked)
                             panel.beginPreview(modelData, panel.output.scale);
@@ -338,7 +384,7 @@ G14Panel {
             }
         },
         G14Panel.Divider { visible: panel.output?.active ?? false },
-        G14Panel.Section { visible: panel.output?.active ?? false; text: "Disposição" },
+        G14Panel.Section { visible: panel.output?.active ?? false; text: "Arrangement" },
         Item {
             id: map
             visible: panel.activeOutputs.length > 0
@@ -346,18 +392,18 @@ G14Panel {
             height: 82
             readonly property real leftEdge: Math.min(0, ...panel.activeOutputs.map(item => item.x))
             readonly property real topEdge: Math.min(0, ...panel.activeOutputs.map(item => item.y))
-            readonly property real rightEdge: Math.max(1, ...panel.activeOutputs.map(item => item.x + item.width / item.scale))
-            readonly property real bottomEdge: Math.max(1, ...panel.activeOutputs.map(item => item.y + item.height / item.scale))
+            readonly property real rightEdge: Math.max(1, ...panel.activeOutputs.map(item => item.x + panel.logicalWidth(item)))
+            readonly property real bottomEdge: Math.max(1, ...panel.activeOutputs.map(item => item.y + panel.logicalHeight(item)))
             readonly property real ratio: Math.min((width - 16) / (rightEdge - leftEdge), (height - 10) / (bottomEdge - topEdge))
             Repeater {
                 model: panel.activeOutputs
                 delegate: Rectangle {
                     id: tile
                     required property var modelData
-                    x: (modelData.x - map.leftEdge) * map.ratio + 8 + (drag.active ? drag.translation.x : 0)
-                    y: (modelData.y - map.topEdge) * map.ratio + 5 + (drag.active ? drag.translation.y : 0)
-                    width: Math.max(24, modelData.width / modelData.scale * map.ratio - 2)
-                    height: Math.max(18, modelData.height / modelData.scale * map.ratio - 2)
+                    x: (modelData.x - map.leftEdge) * map.ratio + 8 + (drag.active ? drag.activeTranslation.x : 0)
+                    y: (modelData.y - map.topEdge) * map.ratio + 5 + (drag.active ? drag.activeTranslation.y : 0)
+                    width: Math.max(24, panel.logicalWidth(modelData) * map.ratio - 2)
+                    height: Math.max(18, panel.logicalHeight(modelData) * map.ratio - 2)
                     color: panel.panelSurface
                     border.color: panel.output?.name === modelData.name ? panel.panelAccent : panel.panelBorder
                     G14Panel.Reading {
@@ -373,13 +419,14 @@ G14Panel {
                     DragHandler {
                         id: drag
                         target: null
-                        enabled: panel.editing && panel.activeOutputs.length > 1 && panel.output?.name === tile.modelData.name
-                        onActiveChanged: {
-                            if (!active && Math.abs(translation.x) + Math.abs(translation.y) > 4) {
-                                const x = tile.modelData.x + Math.round(translation.x / map.ratio);
-                                const y = tile.modelData.y + Math.round(translation.y / map.ratio);
-                                panel.beginPreview(panel.selectedMode, panel.output.scale, [panel.output.transform, x, y]);
-                            }
+                        enabled: panel.canPreview && panel.activeOutputs.length > 1
+                        grabPermissions: PointerHandler.CanTakeOverFromItems
+                        onGrabChanged: (transition, point) => {
+                            if (transition !== PointerDevice.UngrabExclusive)
+                                return;
+                            panel.moveOutput(tile.modelData,
+                                tile.modelData.x + activeTranslation.x / map.ratio,
+                                tile.modelData.y + activeTranslation.y / map.ratio);
                         }
                     }
                 }
@@ -387,8 +434,44 @@ G14Panel {
         },
         G14Panel.Reading {
             visible: panel.activeOutputs.length > 1
-            text: "Selecione uma tela e arraste para reposicionar."
+            text: "Drag a display or select it to position it relative to " + (panel.referenceOutput?.name ?? "") + "."
             font.pixelSize: 10
+        },
+        Flow {
+            visible: panel.referenceOutputs.length > 1
+            width: parent.width
+            spacing: 5
+            Repeater {
+                model: panel.referenceOutputs
+                delegate: G14Panel.Action {
+                    required property var modelData
+                    pill: true
+                    text: modelData.name
+                    checked: panel.referenceOutput?.name === modelData.name
+                    enabled: panel.editing
+                    onClicked: panel.referenceName = modelData.name
+                }
+            }
+        },
+        Flow {
+            visible: panel.activeOutputs.length > 1
+            width: parent.width
+            spacing: 5
+            Repeater {
+                model: [
+                    { label: "Left", direction: "left" },
+                    { label: "Right", direction: "right" },
+                    { label: "Above", direction: "above" },
+                    { label: "Below", direction: "below" }
+                ]
+                delegate: G14Panel.Action {
+                    required property var modelData
+                    pill: true
+                    text: modelData.label
+                    enabled: panel.editing
+                    onClicked: panel.placeOutput(modelData.direction)
+                }
+            }
         },
         Flow {
             visible: panel.output?.active ?? false
@@ -401,7 +484,7 @@ G14Panel {
                     required property string modelData
                     pill: true
                     checked: panel.output?.transform === index
-                    enabled: panel.editing
+                    enabled: panel.editing && !panel.logicalModeActive
                     text: modelData
                     onClicked: {
                         if (!checked)

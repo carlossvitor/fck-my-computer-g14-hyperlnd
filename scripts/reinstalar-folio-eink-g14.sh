@@ -84,6 +84,7 @@ elif not installed:
     )
 
 def add_tile():
+    settings_label = "Settings" if 'text: "Settings"\n' in source else "Ajustes"
     replace_once(
         '                    case "settings":\n',
     '''                    case "eink":
@@ -105,7 +106,7 @@ def add_tile():
 
     replace_once(
     '''                            Tile {
-                                text: "Ajustes"
+                                text: "SETTINGS_LABEL"
                                 glyph: "settings"
                                 Accessible.name: text
                                 active: central.settingsOpen
@@ -113,9 +114,9 @@ def add_tile():
                             }
                         }
                         Caption {
-''',
+'''.replace("SETTINGS_LABEL", settings_label),
     '''                            Tile {
-                                text: "Ajustes"
+                                text: "SETTINGS_LABEL"
                                 glyph: "settings"
                                 Accessible.name: text
                                 active: central.settingsOpen
@@ -141,7 +142,7 @@ def add_tile():
                             Item { Layout.fillWidth: true }
                         }
                         Caption {
-''',
+'''.replace("SETTINGS_LABEL", settings_label),
     )
 
 if not installed:

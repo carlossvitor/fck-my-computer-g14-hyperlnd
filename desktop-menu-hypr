@@ -2,10 +2,22 @@
 set -eu
 action=${1:-launcher}
 case "$action" in
+    touchpad-osd)
+        case "${2:-}" in
+            on) message="Touchpad enabled" ;;
+            off) message="Touchpad disabled" ;;
+            *) exit 2 ;;
+        esac
+        if ! error=$(timeout 2s qs ipc --any-display -c folio-hypr call touchpadOsd flash "$2" 2>&1); then
+            logger -t folio-touchpad "Folio indicator unavailable: $error"
+            hyprctl notify -1 1200 0 "$message" >/dev/null
+        fi
+        exit
+        ;;
     launcher|clipboard|close|keys|lock|unlock) ;;
     view|face) exec qs ipc -c folio-hypr call shell "$action" "${2:-next}" ;;
     serve) exec qs -c folio-hypr --no-duplicate ;;
-    *) printf 'Ação desconhecida: %s\n' "$action" >&2; exit 2 ;;
+    *) printf 'Unknown action: %s\n' "$action" >&2; exit 2 ;;
 esac
 if [ "$action" = lock ]; then
     qs ipc -c folio-hypr call shell lock || exec swaylock -f

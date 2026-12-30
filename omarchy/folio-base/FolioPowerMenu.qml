@@ -13,14 +13,14 @@ Scope {
 
     function toggle(): string {
         if (ShellState.locked || actionProcess.running)
-            return "indisponível";
+            return "unavailable";
         if (opened) {
             opened = false;
             return "fechado";
         }
         output = ShellState.focusedScreen ?? Quickshell.screens[0] ?? null;
         if (!output)
-            return "sem tela";
+            return "no display";
         ShellState.close();
         ShellState.keys = false;
         ShellState.menuItem = null;
@@ -68,9 +68,9 @@ Scope {
             if (code === 0 && status === 0)
                 return;
             const detail = errorOutput.text.trim();
-            console.warn("Folio: falha em " + menu.runningAction + ": " + detail);
-            Quickshell.execDetached(["notify-send", "Menu de energia do Folio",
-                detail || "Não foi possível executar esta ação."]);
+            console.warn("Folio: failed to run " + menu.runningAction + ": " + detail);
+            Quickshell.execDetached(["notify-send", "Folio Power Menu",
+                detail || "Could not complete this action."]);
         }
     }
 

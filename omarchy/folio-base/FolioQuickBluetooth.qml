@@ -93,7 +93,7 @@ ColumnLayout {
                 timeout.stop();
                 finishDelay.stop();
                 device.trusted = true;
-                panel.pairingMessage = "Pareado";
+                panel.pairingMessage = "Paired";
                 panel.pairingDevice = null;
             }
         }
@@ -113,25 +113,25 @@ ColumnLayout {
     Timer {
         id: timeout
         interval: 65000
-        onTriggered: panel.closePairing("Pareamento sem resposta.")
+        onTriggered: panel.closePairing("Pairing timed out.")
     }
     Timer {
         id: finishDelay
         interval: 950
         onTriggered: if (panel.pairingDevice && !panel.pairingDevice.pairing && !panel.pairingDevice.paired)
-            panel.closePairing("Pareamento encerrado.")
+            panel.closePairing("Pairing ended.")
     }
 
     function state(device): string {
-        const status = device.pairing ? "Pareando…"
-            : device.state === BluetoothDeviceState.Connecting ? "Conectando…"
-            : device.state === BluetoothDeviceState.Disconnecting ? "Desconectando…"
-            : device.connected ? "Conectado" : device.paired ? "Pareado" : "Disponível";
+        const status = device.pairing ? "Pairing…"
+            : device.state === BluetoothDeviceState.Connecting ? "Connecting…"
+            : device.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
+            : device.connected ? "Connected" : device.paired ? "Paired" : "Available";
         return status + (device.batteryAvailable ? " · " + Math.round(device.battery * 100) + "%" : "");
     }
 
     function label(device): string {
-        return device.name || device.deviceName || device.address || "Dispositivo sem nome";
+        return device.name || device.deviceName || device.address || "Unnamed device";
     }
 
     function activate(device): void {
@@ -139,13 +139,13 @@ ColumnLayout {
         pairingMessage = "";
         if (device.pairing) {
             device.cancelPair();
-            closePairing("Pareamento cancelado.");
+            closePairing("Pairing canceled.");
         } else if (device.connected) {
             device.disconnect();
         } else if (device.paired) {
             device.connect();
         } else {
-            pairingMessage = "Confirme o código se o sistema pedir.";
+            pairingMessage = "Confirm the code if prompted.";
             pairingDevice = device;
             timeout.restart();
             device.pair();
@@ -176,12 +176,12 @@ ColumnLayout {
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
-            text: !panel.adapter ? "Adaptador Bluetooth indisponível"
-                : panel.blocked ? "Bluetooth bloqueado pelo sistema"
-                : !panel.enabledRadio ? "Aguardando o Bluetooth. Se demorar, feche e reabra a lista."
-                : panel.adapter.discovering ? "Buscando… Ative o modo de pareamento no aparelho"
-                : panel.scanAttempts === 3 ? "O sistema não iniciou a busca"
-                : "Iniciando busca…"
+            text: !panel.adapter ? "Bluetooth adapter unavailable"
+                : panel.blocked ? "Bluetooth blocked by the system"
+                : !panel.enabledRadio ? "Waiting for Bluetooth. If this takes too long, close and reopen the list."
+                : panel.adapter.discovering ? "Scanning… Put your device in pairing mode"
+                : panel.scanAttempts === 3 ? "Scanning could not start"
+                : "Starting scan…"
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             color: Theme.dim
@@ -190,7 +190,7 @@ ColumnLayout {
         }
         Action {
             visible: panel.canScan && !panel.adapter?.discovering && panel.scanAttempts === 3
-            text: "Buscar"
+            text: "Scan"
             onClicked: {
                 panel.scanAttempts = 0;
                 scanDelay.restart();
@@ -248,14 +248,14 @@ ColumnLayout {
                 Action {
                     visible: !row.confirming
                     enabled: !row.busy && (!panel.pairingDevice || panel.pairingDevice === row.device)
-                    text: row.device.pairing ? "Cancelar" : row.device.connected ? "Desconectar" : row.device.paired ? "Conectar" : "Parear"
+                    text: row.device.pairing ? "Cancel" : row.device.connected ? "Disconnect" : row.device.paired ? "Connect" : "Pair"
                     onClicked: panel.activate(row.device)
                 }
                 Action {
                     visible: row.device.paired
                     enabled: !row.busy
-                    text: row.confirming ? "Esquecer?" : "×"
-                    Accessible.name: row.confirming ? "Confirmar esquecimento" : "Esquecer dispositivo"
+                    text: row.confirming ? "Forget?" : "×"
+                    Accessible.name: row.confirming ? "Confirm removing device" : "Forget device"
                     onClicked: {
                         if (row.confirming) {
                             row.device.forget();

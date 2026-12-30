@@ -158,7 +158,7 @@ DotView {
         spacing: 6 * dial.u
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: dial.back === 0 ? Logic.hourMinute(dial.now) : Qt.formatDate(dial.shown, "d MMM")
+            text: dial.back === 0 ? Logic.hourMinute(dial.now) : Qt.locale("en_GB").toString(dial.shown, "d MMM")
             color: Theme.fg
             font {
                 family: Theme.serif
@@ -172,9 +172,9 @@ DotView {
             lit: false
             text: {
                 if (dial.back > 0)
-                    return Qt.formatDate(dial.shown, "dddd") + " · " + (dial.back === 1 ? "yesterday" : dial.back + " days ago");
+                    return Qt.locale("en_GB").toString(dial.shown, "dddd") + " · " + (dial.back === 1 ? "yesterday" : dial.back + " days ago");
                 const hour = dial.now.getHours() + dial.now.getMinutes() / 60;
-                const day = Qt.formatDate(dial.now, "dddd");
+                const day = Qt.locale("en_GB").toString(dial.now, "dddd");
                 if (hour >= dial.sky.rise && hour < dial.sky.set)
                     return day + " · " + Logic.lasting((dial.sky.set - hour) * 3600000) + " of light left";
                 const until = (dial.sky.rise - hour + 24) % 24;

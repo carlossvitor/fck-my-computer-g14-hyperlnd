@@ -14,11 +14,11 @@ FocusScope {
     property int selection: -1
     property int confirmation: -1
     readonly property var actions: [
-        { id: "lock", label: "Bloquear" },
-        { id: "exit", label: "Sair da sessão" },
-        { id: "suspend", label: "Suspender" },
-        { id: "reboot", label: "Reiniciar" },
-        { id: "poweroff", label: "Desligar" }
+        { id: "lock", label: "Lock" },
+        { id: "exit", label: "Log out" },
+        { id: "suspend", label: "Suspend" },
+        { id: "reboot", label: "Restart" },
+        { id: "poweroff", label: "Shut down" }
     ]
     signal dismissed()
     signal activated(string action)
@@ -213,7 +213,7 @@ FocusScope {
                             anchors.centerIn: parent
                             color: drawer.foreground
                             font.pixelSize: 13
-                            text: "Confirmar: " + tile.modelData.label.toLowerCase()
+                            text: "Confirm: " + tile.modelData.label.toLowerCase()
                         }
                     }
                 }

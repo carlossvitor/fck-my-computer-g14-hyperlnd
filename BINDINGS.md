@@ -9,7 +9,7 @@ incluídos depois do arquivo principal, que substituem alguns padrões.
 | --- | --- | --- |
 | Win+1…0 | Ir às áreas 1…10 | Igual |
 | Win+Shift+1…0 | Mover janela e ir à área | Igual |
-| Win+H/J/K/L | Foco esquerda/baixo/cima/direita | Igual |
+| Win+H/J/K/L | Foco esquerda/baixo/cima/direita | Win+H/J/K e Ctrl+Win+L |
 | Win+Shift+H/J/K/L | Mover janela na direção | Igual |
 | Win+Return | Kitty posicionado pelo cursor | Abre Kitty no mosaico, dividindo a área com outras janelas |
 | Win+Space, Win+Tab | Folio launcher | Igual, na cópia Folio Hyprland |
@@ -26,7 +26,7 @@ incluídos depois do arquivo principal, que substituem alguns padrões.
 | Win+E | Dolphin | Abre a pasta pessoal no gerenciador padrão |
 | Win+Q | Fechar janela | Igual, com pedido de fechamento ao app |
 | Win+F | Tela cheia | Igual |
-| Win+Shift+Space | Alternar janela flutuante | Igual |
+| Win+T | | Alternar janela flutuante |
 | Win+C | Centralizar janela | Igual |
 | Win+R; H/J/K/L | Modo de redimensionar | Igual; Enter/Escape saem |
 | Win+R; Shift+H/J/K/L | Redimensionar em passos menores | Igual |
@@ -39,7 +39,12 @@ incluídos depois do arquivo principal, que substituem alguns padrões.
 | Teclas de áudio/mídia/brilho | PipeWire, playerctl, brilho AMD | Igual |
 | Teclas ASUS/Shiftray | Aura, brilho do teclado, Shiftray | Igual |
 | Win+A / Win+Shift+A | Foco no contêiner pai/filho | Sem equivalente direto no Dwindle |
-| Win+T | swov, visão geral das janelas | Hymission, todas as áreas e arrastar janelas entre elas |
+| Win+Shift+T | | Visão geral das áreas pelo Hymission |
+| Win+Ctrl+T | | Seletor de temas |
+| Win+Ctrl+Space | | Seletor de wallpapers |
+| Win+F10 | | Alternar touchpad |
+| Ctrl+Win+Shift+L | | Bloquear e suspender |
+| Escape durante prévia de tela | | Reverter o ajuste |
 
 Os atalhos adicionais do piloto vindos do exemplo Glyph não substituem os
 acima: Win+W abre Helium, Ctrl+Q também fecha a janela, Win+vírgula alterna

@@ -1,0 +1,8 @@
+[Unit]
+Description=Restore Folio display settings for connected monitors
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.config/quickshell/folio-hypr/g14/g14-display.py watch
+Restart=on-failure
+RestartSec=2

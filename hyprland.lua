@@ -59,49 +59,71 @@ local function cmd(command)
 end
 local home = os.getenv("HOME")
 local menu = home .. "/.local/bin/desktop-menu-hypr"
-hl.bind("SUPER + CTRL + T", cmd(home .. "/.local/bin/folio-theme menu"))
+local display = "python3 " .. home .. "/.config/quickshell/folio-hypr/g14/g14-display.py"
+local idle = "bash " .. home .. "/.config/hypr/g14/idle.sh"
+hl.bind("SUPER + CTRL + T", cmd(home .. "/.local/bin/folio-theme menu"), { description = "Open the appearance panel" })
+hl.bind("SUPER + CTRL + Space", cmd(home .. "/.local/bin/folio-theme wallpaper-menu"), { description = "Choose a theme wallpaper" })
 
-hl.bind("SUPER + Q", hl.dsp.window.close())
+hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Close window" })
 local codex_panel = dofile(home .. "/.config/hypr/g14/codex-workspace.lua")
-hl.bind("SUPER + Return", codex_panel.open_terminal)
+hl.window_rule({
+    name = "folio-modal-dialogs",
+    match = { modal = true },
+    tile = false,
+    float = true,
+    center = true,
+    tag = "+folio-dialog",
+    suppress_event = "maximize fullscreen",
+})
+hl.window_rule({
+    name = "folio-file-choosers",
+    match = { class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-kde|org[.]freedesktop[.]impl[.]portal[.]desktop[.](gtk|kde))$" },
+    tile = false,
+    float = true,
+    center = true,
+    tag = "+folio-dialog",
+    suppress_event = "maximize fullscreen",
+})
+hl.bind("SUPER + Return", codex_panel.open_terminal, { description = "Open terminal" })
 hl.gesture({ fingers = 3, direction = "up", action = codex_panel.show })
 hl.gesture({ fingers = 3, direction = "down", action = codex_panel.hide })
 
-hl.bind("SUPER + Space", cmd(menu .. " launcher"))
-hl.bind("SUPER + Tab", cmd(menu .. " launcher"))
+hl.bind("SUPER + Space", cmd(menu .. " launcher"), { description = "Open launcher" })
+hl.bind("SUPER + Tab", cmd(menu .. " launcher"), { description = "Open launcher" })
 hl.bind("SUPER + W", cmd("helium-browser"))
 hl.bind("SUPER + SHIFT + F", cmd("helium-browser"))
-hl.bind("SUPER + E", cmd("xdg-open \"$HOME\""))
+hl.bind("SUPER + E", cmd("xdg-open \"$HOME\""), { description = "Open home folder" })
 if hl.plugin and hl.plugin.hymission then
     hl.config({ plugin = { hymission = { workspace_strip_force_show = 1 } } })
-    hl.bind("SUPER + T", function()
+    hl.bind("SUPER + SHIFT + T", function()
         hl.plugin.hymission.toggle("forceall")
-    end)
+    end, { description = "Workspace overview" })
 end
 hl.bind("CTRL + Q", hl.dsp.window.close())
-hl.bind("SUPER + F", codex_panel.outside(hl.dsp.window.fullscreen()))
-hl.bind("SUPER + ALT + F", codex_panel.outside(hl.dsp.window.fullscreen({ mode = "maximized" })))
-hl.bind("SUPER + ALT + Space", codex_panel.outside(hl.dsp.window.float()))
-hl.bind("SUPER + SHIFT + Space", codex_panel.outside(hl.dsp.window.float()))
-hl.bind("SUPER + C", codex_panel.outside(hl.dsp.window.center()))
+hl.bind("SUPER + F", codex_panel.outside(hl.dsp.window.fullscreen()), { description = "Full screen" })
+hl.bind("SUPER + ALT + F", codex_panel.outside(hl.dsp.window.fullscreen({ mode = "maximized" })), { description = "Maximize window" })
+hl.bind("SUPER + T", codex_panel.outside(hl.dsp.window.float()), { description = "Toggle floating window" })
+hl.bind("SUPER + C", codex_panel.outside(hl.dsp.window.center()), { description = "Center window" })
 hl.bind("SUPER + B", hl.dsp.layout("preselect r"))
 hl.bind("SUPER + V", hl.dsp.layout("preselect d"))
-hl.bind("SUPER + Minus", hl.dsp.workspace.toggle_special("scratchpad"))
-hl.bind("SUPER + SHIFT + Minus", hl.dsp.window.move({ workspace = "special:scratchpad" }))
-hl.bind("SUPER + L", cmd(menu .. " lock"))
+hl.bind("SUPER + Minus", hl.dsp.workspace.toggle_special("scratchpad"), { description = "Show scratchpad" })
+hl.bind("SUPER + SHIFT + Minus", hl.dsp.window.move({ workspace = "special:scratchpad" }), { description = "Move window to scratchpad" })
+hl.bind("SUPER + L", cmd(menu .. " lock"), { description = "Lock session" })
 hl.bind("SUPER + ALT + L", cmd(menu .. " lock"), { locked = true })
 hl.bind("SUPER + Escape", cmd(menu .. " lock"))
-hl.bind("CTRL + ALT + Delete", cmd("qs ipc -c folio-hypr call folioPower toggle"))
+hl.bind("Escape", cmd("python3 \"$HOME/.config/quickshell/folio-hypr/g14/g14-display.py\" revert-preview"),
+    { non_consuming = true })
+hl.bind("CTRL + ALT + Delete", cmd("qs ipc -c folio-hypr call folioPower toggle"), { description = "Power menu" })
 hl.bind("CTRL + SUPER + R", cmd("hyprctl reload"))
 hl.bind("SUPER + SHIFT + C", cmd("hyprctl reload"))
-hl.bind("SUPER + S", hl.dsp.global("glyph-shot:shot"))
-hl.bind("Print", hl.dsp.global("glyph-shot:shot"))
-hl.bind("SUPER + SHIFT + S", hl.dsp.global("glyph-shot:shot"))
-hl.bind("SUPER + SHIFT + V", cmd(menu .. " clipboard"))
-hl.bind("SUPER + ALT + C", cmd("hyprpicker -a"))
+hl.bind("SUPER + S", hl.dsp.global("glyph-shot:shot"), { description = "Take a screenshot" })
+hl.bind("Print", hl.dsp.global("glyph-shot:shot"), { description = "Take a screenshot" })
+hl.bind("SUPER + SHIFT + S", hl.dsp.global("glyph-shot:shot"), { description = "Take a screenshot" })
+hl.bind("SUPER + SHIFT + V", cmd(menu .. " clipboard"), { description = "Open clipboard history" })
+hl.bind("SUPER + ALT + C", cmd("hyprpicker -a"), { description = "Pick a color" })
 hl.bind("SUPER + grave", cmd(menu .. " view next"))
 hl.bind("SUPER + SHIFT + grave", cmd(menu .. " view prev"))
-hl.bind("SUPER + slash", cmd(menu .. " keys"))
+hl.bind("SUPER + slash", cmd(menu .. " keys"), { description = "Show keyboard shortcuts" })
 hl.bind("CTRL + SHIFT + Space", cmd("1password --quick-access"))
 hl.bind("XF86Launch1", cmd("bash " .. home .. "/.config/sway/conf.d/tecla-shiftray-g14.sh toggle"))
 hl.bind("XF86AudioRaiseVolume", cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true })
@@ -112,12 +134,54 @@ hl.bind("XF86AudioPlay", cmd("playerctl play-pause"))
 hl.bind("XF86AudioNext", cmd("playerctl next"))
 hl.bind("XF86AudioPrev", cmd("playerctl previous"))
 hl.bind("XF86AudioStop", cmd("playerctl stop"))
-hl.bind("XF86MonBrightnessUp", cmd("brightnessctl -d amdgpu_bl1 set 5%+"), { repeating = true })
-hl.bind("XF86MonBrightnessDown", cmd("brightnessctl -d amdgpu_bl1 set 5%-"), { repeating = true })
+hl.bind("XF86MonBrightnessUp", cmd(display .. " brightness 5%+"), { repeating = true, description = "Increase brightness" })
+hl.bind("XF86MonBrightnessDown", cmd(display .. " brightness 5%-"), { repeating = true, description = "Decrease brightness" })
 hl.bind("XF86KbdBrightnessDown", cmd("bash " .. home .. "/.config/sway/conf.d/brilho-teclado-g14.sh down"))
 hl.bind("XF86KbdBrightnessUp", cmd("bash " .. home .. "/.config/sway/conf.d/brilho-teclado-g14.sh up"))
 hl.bind("XF86Launch3", cmd("asusctl aura effect --next-mode"))
-hl.bind("SUPER + SHIFT + L", cmd("systemctl suspend"))
+hl.bind("CTRL + SUPER + SHIFT + L", cmd(idle .. " --suspend"), { description = "Suspend the laptop" })
+
+local touchpad = "asuf1208:00-2808:0218-touchpad"
+local runtime = os.getenv("XDG_RUNTIME_DIR")
+local disabled_marker = runtime and runtime .. "/folio-g14-touchpad-disabled"
+local saved = disabled_marker and io.open(disabled_marker, "r")
+local touchpad_enabled = not saved
+if saved then saved:close() end
+hl.device({ name = touchpad, enabled = touchpad_enabled })
+
+local function set_touchpad(enabled)
+    hl.device({ name = touchpad, enabled = enabled })
+    touchpad_enabled = enabled
+    if disabled_marker then
+        if enabled then
+            os.remove(disabled_marker)
+        else
+            local marker = io.open(disabled_marker, "w")
+            if marker then marker:close() end
+        end
+    end
+
+    hl.exec_cmd(menu .. " touchpad-osd " .. (enabled and "on" or "off"))
+end
+
+local touchpad_toggle_pending = false
+local function toggle_touchpad()
+    -- Some ASUS keyboards send both the standard key and the firmware chord.
+    if touchpad_toggle_pending then return end
+    touchpad_toggle_pending = true
+    hl.timer(function() touchpad_toggle_pending = false end, { timeout = 200, type = "oneshot" })
+    set_touchpad(not touchpad_enabled)
+end
+
+-- Hyprland's numeric binds use XKB keycodes (Linux input keycodes plus eight).
+local touchpad_toggle = { locked = true, description = "Toggle touchpad" }
+local native_touchpad_toggle = { locked = true, ignore_mods = true, description = touchpad_toggle.description }
+hl.bind("code:538", toggle_touchpad, native_touchpad_toggle)
+hl.bind("XF86TouchpadToggle", toggle_touchpad, native_touchpad_toggle)
+hl.bind("CTRL + SUPER + code:202", toggle_touchpad, touchpad_toggle)
+hl.bind("SUPER + F10", toggle_touchpad, touchpad_toggle)
+hl.bind("code:539", function() set_touchpad(true) end, { locked = true, ignore_mods = true, description = "Enable touchpad" })
+hl.bind("code:540", function() set_touchpad(false) end, { locked = true, ignore_mods = true, description = "Disable touchpad" })
 
 for i = 1, 10 do
     local key = tostring(i % 10)
@@ -130,10 +194,11 @@ hl.bind("CTRL + SUPER + Right", hl.dsp.focus({ workspace = "+1" }), { repeating 
 hl.bind("SUPER + Page_Up", hl.dsp.focus({ workspace = "-1" }), { repeating = true })
 hl.bind("SUPER + Page_Down", hl.dsp.focus({ workspace = "+1" }), { repeating = true })
 for key, direction in pairs({ H = "left", J = "down", K = "up", L = "right" }) do
-    hl.bind("SUPER + " .. key, hl.dsp.focus({ direction = direction }))
-    hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }))
+    local focus_modifiers = key == "L" and "CTRL + SUPER + " or "SUPER + "
+    hl.bind(focus_modifiers .. key, hl.dsp.focus({ direction = direction }), { description = "Focus window (" .. direction .. ")" })
+    hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { description = "Move window (" .. direction .. ")" })
 end
-hl.bind("SUPER + R", hl.dsp.submap("resize"))
+hl.bind("SUPER + R", hl.dsp.submap("resize"), { description = "Resize mode" })
 hl.define_submap("resize", function()
     hl.bind("H", hl.dsp.window.resize({ x = -10, y = 0, relative = true }), { repeating = true })
     hl.bind("J", hl.dsp.window.resize({ x = 0, y = 10, relative = true }), { repeating = true })

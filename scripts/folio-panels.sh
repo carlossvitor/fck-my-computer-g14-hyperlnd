@@ -5,10 +5,25 @@ set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 folio="$HOME/.config/quickshell/folio-hypr"
 state="$HOME/.local/state/g14-hypr-migration"
-files=(TopLine.qml g14/G14Panel.qml g14/G14WifiPanel.qml g14/G14BatteryPanel.qml
+legacy_files=(TopLine.qml g14/G14Panel.qml g14/G14WifiPanel.qml g14/G14BatteryPanel.qml
        g14/G14DisplayPanel.qml g14/g14-display.py g14/g14-network.py platform/Machine.qml platform/HyprLogic.js Theme.qml
        Ask.qml BottomLine.qml Page.qml ShellState.qml Logic.js RailLogic.js
        FolioQuickCenter.qml FolioAppearance.qml ThemePreview.qml qmldir shell.qml)
+files=("${legacy_files[@]:0:${#legacy_files[@]}-2}"
+       Dial.qml DotView.qml Numeral.qml Orbit.qml Picture.qml Plate.qml Words.qml
+       FolioPowerDrawer.qml FolioPowerMenu.qml FolioWallpaper.qml KeySheet.qml TouchpadOsd.qml platform/System.qml
+       FolioDashboard.qml FolioDashboardData.qml FolioDashboardMedia.qml FolioDashboardReadings.qml
+       FolioObsidian.qml FolioQuickBluetooth.qml FolioQuickFocus.qml FolioSideSliders.qml
+       FolioWifiPanel.qml LockFace.qml folio_obsidian.py folio_painel.py qmldir shell.qml)
+
+panel_source() {
+    local override="$repo/overrides/$1"
+    if [[ -f "$override" ]]; then
+        printf '%s\n' "$override"
+    else
+        printf '%s\n' "$repo/omarchy/folio-base/$1"
+    fi
+}
 
 put_file() {
     local source=$1 destination=$2 temp
@@ -34,8 +49,12 @@ restart_bar() {
 }
 
 restore_files() {
-    local file
-    for file in "${files[@]}"; do
+    local file restore_list=("${legacy_files[@]}")
+    if [[ -f "$backup/changed-panels" ]]; then
+        mapfile -t restore_list < "$backup/changed-panels"
+    fi
+    for file in "${restore_list[@]}"; do
+        [[ " ${files[*]} " == *" $file "* ]] || return 1
         if [[ -e "$backup/files/$file" || -L "$backup/files/$file" ]]; then
             rm -f -- "$folio/$file" || return
             cp -a -- "$backup/files/$file" "$folio/$file" || return
@@ -64,7 +83,7 @@ case "${1:-}" in
             command -v "$tool" >/dev/null || { echo "Falta o programa: $tool" >&2; exit 1; }
         done
         for file in "${files[@]}"; do
-            [[ -f "$repo/overrides/$file" && ! -d "$folio/$file" ]] || {
+            [[ -f "$(panel_source "$file")" && ! -d "$folio/$file" ]] || {
                 echo "Arquivo de painel inválido: $file" >&2
                 exit 1
             }
@@ -77,6 +96,7 @@ case "${1:-}" in
                 cp -a -- "$folio/$file" "$backup/files/$file"
             fi
         done
+        printf '%s\n' "${files[@]}" > "$backup/changed-panels"
         touch -- "$backup/folio-panels-backup"
         trap 'rc=$?; if (( rc != 0 )); then
             restore_files && restart_bar || echo "Reversão automática incompleta." >&2
@@ -86,7 +106,7 @@ case "${1:-}" in
         mkdir -p -- "$folio/g14"
         # Install referenced types first and let TopLine load them last.
         for file in "${files[@]:1}" TopLine.qml; do
-            put_file "$repo/overrides/$file" "$folio/$file"
+            put_file "$(panel_source "$file")" "$folio/$file"
         done
         restart_bar
         trap - EXIT

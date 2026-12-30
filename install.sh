@@ -55,6 +55,7 @@ install -m 0755 "$script_dir/desktop-menu-hypr" "$HOME/.local/bin/desktop-menu-h
 install -m 0644 "$script_dir/desktop-shell-hypr.service" "$HOME/.config/systemd/user/desktop-shell-hypr.service"
 install -m 0644 "$script_dir/glyph-shot-hypr.service" "$HOME/.config/systemd/user/glyph-shot-hypr.service"
 install -m 0644 "$script_dir/g14-hypr-idle.service" "$HOME/.config/systemd/user/g14-hypr-idle.service"
+install -m 0644 "$script_dir/g14-display-watch.service" "$HOME/.config/systemd/user/g14-display-watch.service"
 
 vault="$HOME/.config/systemd/user/desktop-shell.service.d/obsidian-vault.conf"
 if [[ -f "$vault" ]]; then

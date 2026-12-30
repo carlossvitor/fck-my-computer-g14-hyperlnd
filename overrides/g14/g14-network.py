@@ -34,7 +34,7 @@ def stats(interface):
     nameservers = run("nmcli", "-g", "IP4.DNS,IP6.DNS", "device", "show", interface).replace("\\:", ":").splitlines()
     profile = profile_for(interface)
     configured = run("nmcli", "-g", "ipv4.dns", "connection", "show", "uuid", profile) if profile else ""
-    provider = next((name for name, (ipv4, _) in DNS.items() if configured == ipv4), "Personalizado")
+    provider = next((name for name, (ipv4, _) in DNS.items() if configured == ipv4), "Custom")
     gateway = routes[0].get("gateway", "") if routes else ""
     print(json.dumps({
         "ip": addresses[0] if addresses else "",
@@ -49,7 +49,7 @@ def stats(interface):
 def set_dns(interface, provider):
     profile = profile_for(interface)
     if not profile:
-        raise ValueError("Conexão ativa indisponível.")
+        raise ValueError("No active connection.")
     ipv4, ipv6 = DNS[provider]
     previous = run(
         "nmcli", "-e", "no", "-g", "ipv4.ignore-auto-dns,ipv4.dns,ipv6.ignore-auto-dns,ipv6.dns",
@@ -63,7 +63,7 @@ def set_dns(interface, provider):
     run(*modify, *(entry for pair in zip(fields, values) for entry in pair))
     try:
         if profile_for(interface) != profile:
-            raise ValueError("A conexão ativa mudou.")
+            raise ValueError("The active connection changed.")
         run("nmcli", "device", "reapply", interface)
     except (OSError, ValueError, subprocess.SubprocessError):
         run(*modify, *(entry for pair in zip(fields, previous) for entry in pair))
@@ -74,13 +74,13 @@ if __name__ == "__main__":
     try:
         action, interface, *args = sys.argv[1:]
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", interface):
-            raise ValueError("Interface inválida.")
+            raise ValueError("Invalid interface.")
         if action == "stats":
             stats(interface)
         elif action == "dns":
             set_dns(interface, *args)
         else:
-            raise ValueError("Operação inválida.")
+            raise ValueError("Invalid operation.")
     except (KeyError, IndexError, OSError, ValueError, subprocess.SubprocessError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)

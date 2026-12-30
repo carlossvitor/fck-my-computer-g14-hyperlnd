@@ -1,8 +1,25 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import "platform"
 
 ShellRoot {
+    Surface {
+        id: awakeSurface
+        screen: Quickshell.screens[0] ?? null
+        anchors { top: true; left: true }
+        implicitWidth: 1
+        implicitHeight: 1
+        color: "transparent"
+        mask: Region {}
+        exclusionMode: ExclusionMode.Ignore
+        layer: "overlay"
+        visible: screen !== null && ShellState.stayAwake
+        IdleInhibitor {
+            window: awakeSurface
+            enabled: awakeSurface.visible
+        }
+    }
     // The shell can have several faces over the same workings, one up at a time.
     // Folio is the only one so far; another gets a loader of its own beside this.
     LazyLoader {
@@ -52,6 +69,7 @@ ShellRoot {
         }
     }
     FolioPowerMenu {}
+    TouchpadOsd {}
     FolioAppearance {}
     TrayMenu {}
     Lock {}

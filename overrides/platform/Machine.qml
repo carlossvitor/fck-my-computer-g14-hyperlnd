@@ -29,22 +29,22 @@ Scope {
 
     function profileLabel(value: string): string {
         switch (value) {
-        case "quiet": return "Silencioso";
-        case "balanced": return "Equilibrado";
-        case "performance": return "Desempenho";
-        case "low-power": return "Baixo consumo";
-        default: return value || "Indisponível";
+        case "quiet": return "Quiet";
+        case "balanced": return "Balanced";
+        case "performance": return "Performance";
+        case "low-power": return "Low power";
+        default: return value || "Unavailable";
         }
     }
 
     function batteryStatus(): string {
         if (cell.state === UPowerDeviceState.Charging)
-            return "Carregando";
+            return "Charging";
         if (cell.state === UPowerDeviceState.Discharging || UPower.onBattery)
-            return "Descarregando";
+            return "Discharging";
         if (cell.state === UPowerDeviceState.FullyCharged)
-            return "Carga completa";
-        return "Na tomada, sem carregar";
+            return "Fully charged";
+        return "Plugged in, not charging";
     }
 
     function refreshProfile(): void {

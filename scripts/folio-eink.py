@@ -316,11 +316,13 @@ def patched_panel(source):
         if keyboard_anchor == keyboard
         else layer + '    keyboard: opened && settingsOpen\n'
     )
+    appearance_heading = '                        Heading { text: "Quick Settings appearance" }\n'
+    if appearance_heading not in source:
+        appearance_heading = '                        Heading { text: "Aparência da central" }\n'
     replacements = {
         'import Quickshell.Io\n': 'import Quickshell.Io\nimport Quickshell.Hyprland\n',
         keyboard_anchor: keyboard_value,
-        '                        Heading { text: "Aparência da central" }\n':
-            '                        Heading { text: "Aparência da central" }\n' + QML_SETTINGS,
+        appearance_heading: appearance_heading + QML_SETTINGS,
         'text: central.recordError || (central.recording ?':
             'text: central.einkMessage || central.recordError || (central.recording ?',
     }

@@ -65,7 +65,7 @@ G14Panel {
         }
         onExited: code => {
             if (code !== 0 && !panel.message)
-                panel.message = "O NetworkManager recusou a alteração de DNS.";
+                panel.message = "NetworkManager rejected the DNS change.";
             panel.readStats();
         }
     }
@@ -84,16 +84,16 @@ G14Panel {
     readonly property bool canScan: available && wifi !== null && Networking.wifiEnabled && Networking.wifiHardwareEnabled
     readonly property string status: {
         if (!available)
-            return "NetworkManager indisponível";
+            return "NetworkManager unavailable";
         if (wired && !joined)
-            return "Cabo conectado";
+            return "Ethernet connected";
         if (!Networking.wifiHardwareEnabled)
-            return "Wi-Fi bloqueado";
+            return "Wi-Fi blocked";
         if (!Networking.wifiEnabled)
-            return "Wi-Fi desligado";
+            return "Wi-Fi off";
         if (!wifi)
-            return "Adaptador Wi-Fi indisponível";
-        return joined ? joined.name + " · " + Math.round(joined.signalStrength * 100) + "%" : "Wi-Fi sem conexão";
+            return "Wi-Fi adapter unavailable";
+        return joined ? joined.name + " · " + Math.round(joined.signalStrength * 100) + "%" : "Wi-Fi disconnected";
     }
     property var requestedNetwork: null
     property bool enteringPassword: false
@@ -122,13 +122,13 @@ G14Panel {
         clearRequest();
         requestedNetwork = network;
         if (network.known || network.security === WifiSecurityType.Open || network.security === WifiSecurityType.Owe) {
-            message = "Conectando…";
+            message = "Connecting…";
             timeout.restart();
             network.connect();
         } else if (usesPassword(network)) {
             askPassword();
         } else {
-            message = "Configure esta rede no editor do NetworkManager.";
+            message = "Configure this network in the NetworkManager editor.";
             requestedNetwork = null;
         }
     }
@@ -139,7 +139,7 @@ G14Panel {
         const secret = password.text;
         password.clear();
         enteringPassword = false;
-        message = "Conectando…";
+        message = "Connecting…";
         timeout.restart();
         requestedNetwork.connectWithPsk(secret);
     }
@@ -173,11 +173,11 @@ G14Panel {
         function onConnectionFailed(reason) {
             timeout.stop();
             if (reason === ConnectionFailReason.NoSecrets && panel.usesPassword(panel.requestedNetwork)) {
-                panel.message = "A senha é necessária ou foi recusada.";
+                panel.message = "A password is required or the password was rejected.";
                 panel.askPassword();
             } else {
                 panel.clearRequest();
-                panel.message = "Não foi possível conectar ao Wi-Fi.";
+                panel.message = "Could not connect to Wi-Fi.";
             }
         }
     }
@@ -187,7 +187,7 @@ G14Panel {
         interval: 45000
         onTriggered: {
             panel.clearRequest();
-            panel.message = "Tempo limite de conexão atingido.";
+            panel.message = "Connection timed out.";
         }
     }
 
@@ -199,7 +199,7 @@ G14Panel {
             enabled: Networking.wifiHardwareEnabled
             checked: Networking.wifiEnabled
             text: Networking.wifiEnabled ? "󰤨" : "󰤮"
-            Accessible.name: Networking.wifiEnabled ? "Desligar Wi-Fi" : "Ligar Wi-Fi"
+            Accessible.name: Networking.wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on"
             Controls.ToolTip.visible: hovered
             Controls.ToolTip.text: Accessible.name
             onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
@@ -214,17 +214,17 @@ G14Panel {
             columnSpacing: 14
             G14Panel.Metric {
                 width: (parent.width - 14) / 2
-                label: "Recebendo"
+                label: "Download"
                 value: panel.sampledAt ? panel.speed(panel.download) : "—"
             }
             G14Panel.Metric {
                 width: (parent.width - 14) / 2
-                label: "Enviando"
+                label: "Upload"
                 value: panel.sampledAt ? panel.speed(panel.upload) : "—"
             }
             G14Panel.Metric {
                 width: (parent.width - 14) / 2
-                label: "Endereço IP"
+                label: "IP address"
                 value: panel.info.ip || "—"
             }
             G14Panel.Metric {
@@ -246,7 +246,7 @@ G14Panel {
             G14Panel.Action {
                 pill: true
                 visible: panel.joined !== null
-                text: "Desconectar"
+                text: "Disconnect"
                 onClicked: panel.joined?.disconnect()
             }
         },
@@ -270,10 +270,10 @@ G14Panel {
             }
         },
         G14Panel.Divider {},
-        G14Panel.Section { text: "Redes próximas" },
+        G14Panel.Section { text: "Nearby networks" },
         G14Panel.Reading {
             visible: !panel.canScan
-            text: panel.wifi ? "Varredura de Wi-Fi indisponível" : "Adaptador Wi-Fi indisponível"
+            text: panel.wifi ? "Wi-Fi scanning unavailable" : "Wi-Fi adapter unavailable"
         },
         ListView {
             width: parent.width
@@ -301,7 +301,7 @@ G14Panel {
             spacing: 5
             G14Panel.Action {
                 pill: true
-                text: "Esquecer " + (panel.forgetNetwork?.name ?? "")
+                text: "Forget " + (panel.forgetNetwork?.name ?? "")
                 onClicked: {
                     panel.forgetNetwork?.forget();
                     panel.forgetNetwork = null;
@@ -309,7 +309,7 @@ G14Panel {
             }
             G14Panel.Action {
                 pill: true
-                text: "Cancelar"
+                text: "Cancel"
                 onClicked: panel.forgetNetwork = null
             }
         },
@@ -328,7 +328,7 @@ G14Panel {
             font.pixelSize: 12
             background: Rectangle { color: panel.panelSurface; border.color: panel.panelBorder }
             inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-            placeholderText: "Senha de " + (panel.requestedNetwork?.name ?? "Wi-Fi")
+            placeholderText: "Password for " + (panel.requestedNetwork?.name ?? "Wi-Fi")
             onAccepted: panel.submitPassword()
         },
         Row {
@@ -338,7 +338,7 @@ G14Panel {
                 id: reveal
                 pill: true
                 checkable: true
-                text: checked ? "Ocultar" : "Mostrar"
+                text: checked ? "Hide" : "Show"
                 onVisibleChanged: {
                     if (!visible)
                         checked = false;
@@ -348,18 +348,18 @@ G14Panel {
                 pill: true
                 accent: true
                 enabled: password.text.length > 0
-                text: "Conectar"
+                text: "Connect"
                 onClicked: panel.submitPassword()
             }
             G14Panel.Action {
                 pill: true
-                text: "Cancelar"
+                text: "Cancel"
                 onClicked: panel.clearRequest()
             }
         },
         G14Panel.Action {
             visible: !panel.enteringPassword
-            text: "Configurações de rede"
+            text: "Network settings"
             onClicked: {
                 panel.visible = false;
                 Quickshell.execDetached(["kitty", "nmtui"]);

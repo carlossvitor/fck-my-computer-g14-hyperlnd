@@ -287,14 +287,14 @@ Surface {
         property string connectionMessage: ""
         readonly property string status: {
             if (joined)
-                return joined.name || "Wi-Fi conectado";
+                return joined.name || "Wi-Fi connected";
             if (wired)
-                return "Cabo conectado";
+                return "Ethernet connected";
             if (!wifi)
-                return "Sem conexão";
+                return "Disconnected";
             if (!Networking.wifiHardwareEnabled)
-                return "Wi-Fi bloqueado";
-            return Networking.wifiEnabled ? "Wi-Fi sem conexão" : "Wi-Fi desligado";
+                return "Wi-Fi blocked";
+            return Networking.wifiEnabled ? "Wi-Fi disconnected" : "Wi-Fi off";
         }
 
         anchor.item: netWord
@@ -330,13 +330,13 @@ Surface {
             clearRequest();
             requestedNetwork = network;
             if (network.known || network.security === WifiSecurityType.Open || network.security === WifiSecurityType.Owe) {
-                connectionMessage = "Conectando…";
+                connectionMessage = "Connecting…";
                 network.connect();
             } else if (usesPassword(network)) {
                 enteringPassword = true;
                 passwordInput.forceActiveFocus();
             } else {
-                connectionMessage = "Use Conexões de rede para configurar esta rede.";
+                connectionMessage = "Configure this network in Network Connections.";
             }
         }
 
@@ -346,7 +346,7 @@ Surface {
             const secret = passwordInput.text;
             passwordInput.clear();
             enteringPassword = false;
-            connectionMessage = "Conectando…";
+            connectionMessage = "Connecting…";
             requestedNetwork.connectWithPsk(secret);
         }
 
@@ -365,11 +365,11 @@ Surface {
             }
             function onConnectionFailed(reason) {
                 if (reason === ConnectionFailReason.NoSecrets && networkMenu.usesPassword(networkMenu.requestedNetwork)) {
-                    networkMenu.connectionMessage = "Confira a senha e tente de novo.";
+                    networkMenu.connectionMessage = "Check the password and try again.";
                     networkMenu.enteringPassword = true;
                     passwordInput.forceActiveFocus();
                 } else {
-                    networkMenu.connectionMessage = "Não foi possível conectar.";
+                    networkMenu.connectionMessage = "Could not connect.";
                 }
             }
         }
@@ -434,7 +434,7 @@ Surface {
                     anchors.left: parent.left
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Rede"
+                    text: "Network"
                     color: Theme.fg
                     font.family: Theme.serif
                     font.pixelSize: Math.round(25 * networkMenu.scaleUnit)
@@ -472,7 +472,7 @@ Surface {
             NetworkAction {
                 visible: networkMenu.wifi !== null
                 enabled: Networking.wifiHardwareEnabled
-                text: Networking.wifiEnabled ? "Desligar Wi-Fi" : "Ligar Wi-Fi"
+                text: Networking.wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on"
                 onClicked: {
                     networkMenu.clearRequest();
                     Networking.wifiEnabled = !Networking.wifiEnabled;
@@ -501,7 +501,7 @@ Surface {
                 x: 8
                 width: parent.width - 16
                 visible: networkMenu.canScan && !networkMenu.enteringPassword && nearbyList.count === 0
-                text: "Buscando redes próximas…"
+                text: "Scanning for nearby networks…"
                 color: Theme.dim
                 font.family: Theme.serif
                 font.pixelSize: Math.round(18 * networkMenu.scaleUnit)
@@ -524,7 +524,7 @@ Surface {
                 visible: networkMenu.enteringPassword
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-                placeholderText: "Senha de " + (networkMenu.requestedNetwork?.name ?? "Wi-Fi")
+                placeholderText: "Password for " + (networkMenu.requestedNetwork?.name ?? "Wi-Fi")
                 color: Theme.fg
                 placeholderTextColor: Theme.dim
                 font.family: Theme.mono
@@ -540,18 +540,18 @@ Surface {
             NetworkAction {
                 visible: networkMenu.enteringPassword
                 enabled: passwordInput.text.length > 0
-                text: "Conectar"
+                text: "Connect"
                 onClicked: networkMenu.submitPassword()
             }
 
             NetworkAction {
                 visible: networkMenu.enteringPassword
-                text: "Voltar às redes"
+                text: "Back to networks"
                 onClicked: networkMenu.clearRequest()
             }
 
             NetworkAction {
-                text: "Conexões de rede"
+                text: "Network Connections"
                 onClicked: {
                     networkMenu.visible = false;
                     Quickshell.execDetached(["/bin/sh", "-c", "if command -v nm-connection-editor >/dev/null; then exec nm-connection-editor; else exec kitty nmtui; fi"]);

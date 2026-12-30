@@ -65,16 +65,16 @@ PopupWindow {
                 return;
             const name = panel.requestedName;
             if (reason === ConnectionFailReason.NoSecrets && panel.requestedNeedsPassword) {
-                panel.askPassword("Informe a senha de " + name + ".");
+                panel.askPassword("Enter the password for " + name + ".");
                 return;
             }
             panel.clearRequest();
             if (reason === ConnectionFailReason.WifiNetworkLost)
-                panel.connectionMessage = "A rede saiu do alcance. Tente de novo.";
+                panel.connectionMessage = "Network out of range. Try again.";
             else if (reason === ConnectionFailReason.WifiAuthTimeout)
-                panel.connectionMessage = "A rede demorou para autenticar. Tente de novo.";
+                panel.connectionMessage = "Authentication timed out. Try again.";
             else
-                panel.connectionMessage = "Não foi possível conectar a " + name + ".";
+                panel.connectionMessage = "Could not connect to " + name + ".";
         }
     }
 
@@ -85,7 +85,7 @@ PopupWindow {
             if (panel.connecting && panel.requestedName) {
                 const name = panel.requestedName;
                 panel.clearRequest();
-                panel.connectionMessage = "A conexão com " + name + " demorou demais.";
+                panel.connectionMessage = "The connection to " + name + " timed out.";
             }
         }
     }
@@ -143,14 +143,14 @@ PopupWindow {
         if (!network)
             return "";
         switch (network.security) {
-        case WifiSecurityType.Open: return "Aberta";
-        case WifiSecurityType.Owe: return "Sem senha";
+        case WifiSecurityType.Open: return "Open";
+        case WifiSecurityType.Owe: return "No password";
         case WifiSecurityType.WpaPsk:
         case WifiSecurityType.Wpa2Psk:
-        case WifiSecurityType.Sae: return "Senha";
+        case WifiSecurityType.Sae: return "Password";
         case WifiSecurityType.WpaEap:
-        case WifiSecurityType.Wpa2Eap: return "Login institucional";
-        default: return "Protegida";
+        case WifiSecurityType.Wpa2Eap: return "Enterprise login";
+        default: return "Secured";
         }
     }
 
@@ -195,7 +195,7 @@ PopupWindow {
         if (!target) {
             const name = requestedName;
             clearRequest();
-            connectionMessage = "A rede " + name + " saiu do alcance.";
+            connectionMessage = "The network " + name + " went out of range.";
             return;
         }
         enteringPassword = false;
@@ -221,7 +221,7 @@ PopupWindow {
         else if (!network.known && network.security !== WifiSecurityType.Open
                  && network.security !== WifiSecurityType.Owe) {
             clearRequest();
-            connectionMessage = "Configure " + network.name + " em Conexões de rede.";
+            connectionMessage = "Configure " + network.name + " in Network Connections.";
         }
         else
             connectNetwork("");
@@ -309,16 +309,16 @@ PopupWindow {
                     color: row.inProgress ? Theme.fg : Theme.dim
                     text: {
                         if (row.inProgress)
-                            return "Conectando…";
+                            return "Connecting…";
                         if (!row.current)
                             return panel.securityLabel(row.network);
                         if (Networking.connectivity === NetworkConnectivity.Unknown)
-                            return "Conectada · verificando internet…";
+                            return "Connected · checking internet access…";
                         if (Networking.connectivity === NetworkConnectivity.Portal)
-                            return "Conectada · login necessário";
+                            return "Connected · sign-in required";
                         if (Networking.connectivity === NetworkConnectivity.Limited)
-                            return "Conectada · internet limitada";
-                        return "Conectada";
+                            return "Connected · limited internet access";
+                        return "Connected";
                     }
                 }
             }
@@ -329,12 +329,12 @@ PopupWindow {
             Action {
                 visible: row.showPortalLink && !row.inProgress
                 highlighted: true
-                text: Networking.connectivity === NetworkConnectivity.Portal ? "Abrir login ↗" : "Tentar login ↗"
+                text: Networking.connectivity === NetworkConnectivity.Portal ? "Open sign-in ↗" : "Try signing in ↗"
                 onClicked: panel.openPortal()
             }
             Action {
                 visible: !row.inProgress
-                text: row.current ? "Desconectar" : "Conectar"
+                text: row.current ? "Disconnect" : "Connect"
                 enabled: !!row.network && !panel.connecting && !panel.enteringPassword
                 onClicked: {
                     if (!row.network)
@@ -404,10 +404,10 @@ PopupWindow {
             Caption {
                 Layout.fillWidth: true
                 visible: !panel.canScan || nearbyList.count === 0
-                text: !panel.available ? "NetworkManager indisponível"
-                    : !panel.hasWifi ? "Adaptador Wi-Fi indisponível"
-                    : !panel.hardware ? "Wi-Fi bloqueado pelo sistema"
-                    : !panel.radio ? "Wi-Fi desligado" : "Buscando redes próximas…"
+                text: !panel.available ? "NetworkManager unavailable"
+                    : !panel.hasWifi ? "Wi-Fi adapter unavailable"
+                    : !panel.hardware ? "Wi-Fi blocked by the system"
+                    : !panel.radio ? "Wi-Fi off" : "Scanning for nearby networks…"
             }
 
             RowLayout {
@@ -450,7 +450,7 @@ PopupWindow {
                     Layout.fillWidth: true
                     color: Theme.fg
                     font.pixelSize: 12
-                    text: panel.connecting ? "Conectando a " + (panel.requestedName || "Wi-Fi") + "…"
+                    text: panel.connecting ? "Connecting to " + (panel.requestedName || "Wi-Fi") + "…"
                         : panel.connectionMessage
                     wrapMode: Text.Wrap
                 }
@@ -478,7 +478,7 @@ PopupWindow {
             Action {
                 Layout.alignment: Qt.AlignRight
                 visible: panel.hasWifi && !panel.enteringPassword
-                text: "Conexões de rede"
+                text: "Network Connections"
                 onClicked: {
                     panel.visible = false;
                     Quickshell.execDetached(["/bin/sh", "-c",
@@ -516,7 +516,7 @@ PopupWindow {
                     Layout.fillWidth: true
                     color: Theme.fg
                     font.pixelSize: 13
-                    text: "Senha de " + (panel.requestedName || "Wi-Fi")
+                    text: "Password for " + (panel.requestedName || "Wi-Fi")
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -527,7 +527,7 @@ PopupWindow {
                         activeFocusOnTab: true
                         echoMode: TextInput.Password
                         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-                        placeholderText: "Digite a senha"
+                        placeholderText: "Enter password"
                         placeholderTextColor: Theme.dim
                         color: Theme.fg
                         selectionColor: Theme.faint
@@ -542,14 +542,14 @@ PopupWindow {
                         onAccepted: panel.submitPassword()
                     }
                     Action {
-                        text: "Conectar"
+                        text: "Connect"
                         enabled: password.text.length > 0
                         onClicked: panel.submitPassword()
                     }
                 }
                 Action {
                     Layout.alignment: Qt.AlignRight
-                    text: "Cancelar"
+                    text: "Cancel"
                     onClicked: {
                         panel.clearRequest();
                         panel.visible = true;

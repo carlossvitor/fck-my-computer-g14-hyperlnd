@@ -19,16 +19,16 @@ Item {
     }
 
     function condition(code): string {
-        if (code === undefined || code === null) return "Sem previsão";
-        if (code === 0) return "Céu limpo";
-        if (code < 3) return "Parcialmente nublado";
-        if (code === 3) return "Nublado";
-        if (code < 50) return "Neblina";
-        if (code < 60) return "Garoa";
-        if (code < 70) return "Chuva";
-        if (code < 80) return "Neve";
-        if (code < 90) return "Pancadas de chuva";
-        return "Trovoadas";
+        if (code === undefined || code === null) return "No forecast";
+        if (code === 0) return "Clear";
+        if (code < 3) return "Partly cloudy";
+        if (code === 3) return "Cloudy";
+        if (code < 50) return "Fog";
+        if (code < 60) return "Drizzle";
+        if (code < 70) return "Rain";
+        if (code < 80) return "Snow";
+        if (code < 90) return "Rain showers";
+        return "Thunderstorms";
     }
 
     function weatherIcon(code): string {

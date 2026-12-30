@@ -1,4 +1,4 @@
--- A hidden workspace whose windows always tile across the upper half of a monitor.
+-- A hidden workspace with tiled apps and floating dialogs.
 local panel = {}
 local workspace = "special:codex"
 local single_codex_width = 0.7
@@ -64,6 +64,14 @@ hl.workspace_rule({
 local normalizing = false
 local function tile_window(window)
     if normalizing or not panel.contains(window) or not window.mapped then return end
+    local tags = window.tags
+    if type(tags) == "table" then
+        for _, tag in pairs(tags) do
+            if type(tag) == "string" and tag:match("^folio%-dialog%*?$") then return end
+        end
+    elseif type(tags) == "string" and tags:find("folio-dialog", 1, true) then
+        return
+    end
     normalizing = true
     local ok, err = pcall(function()
         local target = "address:" .. window.address

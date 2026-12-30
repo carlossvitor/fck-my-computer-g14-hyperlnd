@@ -130,7 +130,7 @@ Rectangle {
                 horizontalAlignment: media.expandedView ? Text.AlignLeft : Text.AlignHCenter
                 elide: Text.ElideRight
                 color: Theme.fg
-                text: media.player?.trackTitle || "Sem mídia em reprodução"
+                text: media.player?.trackTitle || "No media playing"
                 font.family: Theme.serif
                 font.pixelSize: media.expandedView ? 25 : 18
             }
@@ -191,9 +191,9 @@ Rectangle {
                 Layout.alignment: media.expandedView ? Qt.AlignLeft : Qt.AlignHCenter
                 Repeater {
                     model: [
-                        { mark: "⏮", name: "Anterior", available: media.player?.canGoPrevious, action: () => media.player.previous() },
-                        { mark: media.player?.isPlaying ? "Ⅱ" : "▶", name: media.player?.isPlaying ? "Pausar" : "Reproduzir", available: media.player?.canTogglePlaying, action: () => media.player.togglePlaying() },
-                        { mark: "⏭", name: "Próxima", available: media.player?.canGoNext, action: () => media.player.next() }
+                        { mark: "⏮", name: "Previous", available: media.player?.canGoPrevious, action: () => media.player.previous() },
+                        { mark: media.player?.isPlaying ? "Ⅱ" : "▶", name: media.player?.isPlaying ? "Pause" : "Play", available: media.player?.canTogglePlaying, action: () => media.player.togglePlaying() },
+                        { mark: "⏭", name: "Next", available: media.player?.canGoNext, action: () => media.player.next() }
                     ]
                     delegate: Controls.AbstractButton {
                         id: button
@@ -302,7 +302,7 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 visible: Lyrics.lines.length === 0
-                text: "Letra indisponível"
+                text: "Lyrics unavailable"
                 horizontalAlignment: Text.AlignHCenter
                 color: Theme.dim
                 font.family: Theme.mono

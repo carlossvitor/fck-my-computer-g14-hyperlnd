@@ -53,7 +53,7 @@ Item {
                     }
                     Caption {
                         Layout.fillWidth: true
-                        text: view.store.weather.stale ? "Previsão em cache" : view.store.condition(view.current.weather_code)
+                        text: view.store.weather.stale ? "Cached forecast" : view.store.condition(view.current.weather_code)
                     }
                 }
             }
@@ -71,20 +71,21 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 11
                     spacing: 4
-                    Heading { text: "Claude" }
+                    Heading { text: "Codex" }
                     Repeater {
-                        model: [{key: "five_hour", label: "5 horas"}, {key: "seven_day", label: "7 dias"}]
+                        model: [{key: "five_hour", label: "5 hours"}, {key: "seven_day", label: "7 days"}]
                         delegate: ColumnLayout {
                             id: quotaRow
                             required property var modelData
                             readonly property var windowData: view.store.quota.windows?.[modelData.key]
+                            readonly property real remaining: windowData ? 100 - windowData.used : 0
                             Layout.fillWidth: true
                             spacing: 3
                             RowLayout {
                                 Layout.fillWidth: true
                                 Caption { text: quotaRow.modelData.label }
                                 Item { Layout.fillWidth: true }
-                                Caption { text: quotaRow.windowData ? Math.round(quotaRow.windowData.used) + "%" : "—" }
+                                Caption { text: quotaRow.windowData ? Math.round(quotaRow.remaining) + "% left" : "—" }
                             }
                             Rectangle {
                                 Layout.fillWidth: true
@@ -92,7 +93,7 @@ Item {
                                 radius: 2
                                 color: Theme.faint
                                 Rectangle {
-                                    width: parent.width * (quotaRow.windowData?.used ?? 0) / 100
+                                    width: parent.width * quotaRow.remaining / 100
                                     height: parent.height
                                     radius: parent.radius
                                     color: Theme.fg
@@ -102,8 +103,8 @@ Item {
                     }
                     Caption {
                         Layout.fillWidth: true
-                        readonly property var reset: view.store.quota.windows?.seven_day?.reset ?? view.store.quota.windows?.five_hour?.reset
-                        text: reset ? "Renova " + new Date(reset * 1000).toLocaleString(Qt.locale(), "dd/MM HH:mm") : "Sem dados do Claude Code"
+                        readonly property var updated: view.store.quota.updated
+                        text: updated ? "Updated " + new Date(updated * 1000).toLocaleString(Qt.locale("en_GB"), "dd MMM HH:mm") : "No recent Codex usage"
                     }
                 }
             }
@@ -288,11 +289,11 @@ Item {
                     Caption { text: view.store.condition(view.current.weather_code) }
                     Caption {
                         visible: view.current.apparent_temperature !== undefined
-                        text: "Sensação " + view.store.degrees(view.current.apparent_temperature)
-                            + "  ·  Umidade " + view.current.relative_humidity_2m + "%"
-                            + "  ·  Vento " + Math.round(view.current.wind_speed_10m) + " km/h"
+                        text: "Feels like " + view.store.degrees(view.current.apparent_temperature)
+                            + "  ·  Humidity " + view.current.relative_humidity_2m + "%"
+                            + "  ·  Wind " + Math.round(view.current.wind_speed_10m) + " km/h"
                     }
-                    Caption { visible: view.store.weather.stale === true; text: "Última previsão disponível" }
+                    Caption { visible: view.store.weather.stale === true; text: "Last available forecast" }
                 }
             }
             RowLayout {
@@ -313,7 +314,7 @@ Item {
                             Heading { text: view.store.weatherIcon(view.forecast.weather_code[day.index]); font.pixelSize: 21 }
                             Caption { text: view.store.degrees(view.forecast.temperature_2m_min[day.index])
                                 + " / " + view.store.degrees(view.forecast.temperature_2m_max[day.index]) }
-                            Caption { text: "Chuva " + (view.forecast.precipitation_probability_max[day.index] ?? "—") + "%" }
+                            Caption { text: "Rain " + (view.forecast.precipitation_probability_max[day.index] ?? "—") + "%" }
                         }
                     }
                 }

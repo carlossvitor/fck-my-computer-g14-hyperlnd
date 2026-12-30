@@ -1,13 +1,16 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "platform"
 
 Rectangle {
     id: preview
-    property var palette: ({})
+    property var themeColors: ({})
+    property var previewScreen: null
     property string view: "orbit"
     property string wallpaper: ""
     property bool showApps: true
-    function ink(key: string, fallback: string): color { return palette[key] || fallback; }
+    property bool showChrome: true
+    function ink(key: string, fallback: string): color { return themeColors[key] || fallback; }
     readonly property color bg: ink("bg", "#0d0d0e")
     readonly property color fg: ink("fg", "#e6e1d5")
     readonly property color accent: ink("accent", fg.toString())
@@ -21,7 +24,9 @@ Rectangle {
 
     Item {
         width: 800; height: 440
-        scale: preview.width / 800
+        scale: preview.showChrome ? preview.width / width : Math.min(preview.width / 650, preview.height / height)
+        x: preview.showChrome ? 0 : (preview.width - width * scale) / 2
+        y: preview.showChrome ? 0 : (preview.height - height * scale) / 2
         transformOrigin: Item.TopLeft
         Image {
             anchors.fill: parent
@@ -30,51 +35,68 @@ Rectangle {
             sourceSize.width: 1200
             asynchronous: true
         }
-        Canvas {
-            id: drawing
-            anchors.fill: parent
-            visible: preview.view !== "wallpaper"
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                const color = preview.ink("art_ink", preview.accent.toString()).toString();
-                ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1;
-                if (preview.view === "orbit") {
-                    for (let i = 0; i < 75; i++) ctx.fillRect((i * 137 + 29) % 800, (i * 73 + 51) % 400 + 20, 1, 1);
-                    for (let i = 0; i < 4; i++) {
-                        ctx.beginPath(); ctx.ellipse(400 - 65 - i * 54, 220 - 26 - i * 21, 130 + i * 108, 52 + i * 42); ctx.stroke();
-                        ctx.beginPath(); ctx.arc(400 + Math.cos(i * 2.4) * (65 + i * 54), 220 + Math.sin(i * 2.4) * (26 + i * 21), 6 + i * 3, 0, Math.PI * 2); ctx.fill();
-                    }
-                } else if (preview.view === "dial") {
-                    for (let i = 0; i < 60; i++) {
-                        const angle = i * Math.PI / 30;
-                        const r = i % 5 === 0 ? 128 : 135;
-                        ctx.beginPath(); ctx.moveTo(400 + Math.sin(angle) * r, 220 - Math.cos(angle) * r);
-                        ctx.lineTo(400 + Math.sin(angle) * 142, 220 - Math.cos(angle) * 142); ctx.stroke();
-                    }
-                    ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.moveTo(400, 220); ctx.lineTo(340, 180); ctx.moveTo(400, 220); ctx.lineTo(450, 140); ctx.stroke();
-                } else if (preview.view === "plate") {
-                    for (let i = 0; i < 15; i++) {
-                        ctx.beginPath(); ctx.ellipse(260 + i * 6, 80 + i * 6, 280 - i * 12, 280 - i * 12); ctx.stroke();
-                    }
+        Loader {
+            id: livePreview
+            readonly property string workspace: Desktop.showing[preview.previewScreen?.name] ?? ""
+            readonly property var modes: ({
+                orbit: orbitPreview, dial: dialPreview, numeral: numeralPreview,
+                plate: platePreview, words: wordsPreview
+            })
+            width: Math.max(1, preview.previewScreen?.width || parent.width)
+            height: Math.max(1, preview.previewScreen?.height || parent.height)
+            anchors.centerIn: parent
+            scale: Math.min(parent.width / width, parent.height / height)
+            active: preview.visible && !!modes[preview.view]
+            sourceComponent: modes[preview.view] ?? null
+
+            Component {
+                id: orbitPreview
+                Orbit {
+                    screen: preview.previewScreen
+                    here: livePreview.workspace
+                    interactive: false
+                    themeColors: preview.themeColors
                 }
             }
-            Connections {
-                target: preview
-                function onPaletteChanged() { drawing.requestPaint(); }
-                function onViewChanged() { drawing.requestPaint(); }
+            Component {
+                id: dialPreview
+                Dial {
+                    screen: preview.previewScreen
+                    here: livePreview.workspace
+                    interactive: false
+                    themeColors: preview.themeColors
+                }
+            }
+            Component {
+                id: numeralPreview
+                Numeral {
+                    screen: preview.previewScreen
+                    here: livePreview.workspace
+                    interactive: false
+                    themeColors: preview.themeColors
+                }
+            }
+            Component {
+                id: platePreview
+                Plate {
+                    screen: preview.previewScreen
+                    here: livePreview.workspace
+                    interactive: false
+                    themeColors: preview.themeColors
+                }
+            }
+            Component {
+                id: wordsPreview
+                Words {
+                    screen: preview.previewScreen
+                    here: livePreview.workspace
+                    interactive: false
+                    themeColors: preview.themeColors
+                }
             }
         }
-        Text {
-            anchors.centerIn: parent
-            visible: preview.view === "numeral" || preview.view === "words"
-            text: preview.view === "numeral" ? "10:24" : "A moment to make something."
-            font.family: Theme.serif
-            font.pixelSize: preview.view === "numeral" ? 150 : 35
-            color: preview.ink("art_ink", preview.accent.toString())
-        }
         Rectangle {
+            visible: preview.showChrome
             width: parent.width; height: 30
             color: preview.bg
             Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: "1 FOLIO   2 CODE"; color: preview.fg; font.family: Theme.mono; font.pixelSize: 11 }
@@ -96,8 +118,8 @@ Rectangle {
             Column {
                 x: 16; y: 43; spacing: 14
                 Text { text: ">_ OpenAI Codex"; color: preview.fg; font.family: Theme.mono; font.pixelSize: 16; font.bold: true }
-                Text { text: "~/projetos"; color: preview.dim; font.family: Theme.mono; font.pixelSize: 11 }
-                Text { text: "✓ Tudo pronto para criar."; color: preview.ink("green", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 11 }
+                Text { text: "~/Projects"; color: preview.dim; font.family: Theme.mono; font.pixelSize: 11 }
+                Text { text: "✓ Ready to build."; color: preview.ink("green", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 11 }
                 Row {
                     spacing: 5
                     Repeater {
@@ -109,19 +131,19 @@ Rectangle {
             Rectangle {
                 x: 12; y: 190; width: parent.width - 24; height: 34
                 color: preview.ink("selection_background", preview.ink("selection", preview.surface.toString()).toString())
-                Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "> Descreva sua ideia…"; color: preview.ink("selection_foreground", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 10 }
+                Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "> Describe your idea…"; color: preview.ink("selection_foreground", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 10 }
                 Rectangle { x: parent.width - 18; y: 10; width: 6; height: 14; color: preview.ink("cursor", preview.accent.toString()) }
             }
         }
         SampleWindow {
             visible: preview.showApps
             x: 404; y: 88; width: 360; height: 140
-            title: "LazyVim · projeto.lua"
+            title: "LazyVim · project.lua"
             Column {
                 x: 14; y: 43; spacing: 8
-                Text { text: "1   -- Um lugar para suas ideias"; color: preview.dim; font.family: Theme.mono; font.pixelSize: 11 }
-                Text { text: "2   local tema = 'folio'"; color: preview.ink("green", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 11 }
-                Text { text: "3   return criar(tema)"; color: preview.ink("blue", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 11 }
+                Text { text: "1   -- A place for your ideas"; color: preview.dim; font.family: Theme.mono; font.pixelSize: 11 }
+                Text { text: "2   local theme = 'folio'"; color: preview.ink("green", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 11 }
+                Text { text: "3   return create(theme)"; color: preview.ink("blue", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 11 }
             }
         }
         SampleWindow {
@@ -135,15 +157,16 @@ Rectangle {
             }
             Column {
                 x: 104; y: 43; spacing: 7
-                Text { text: "▸ Projetos"; color: preview.ink("blue", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 11 }
+                Text { text: "▸ Projects"; color: preview.ink("blue", preview.fg.toString()); font.family: Theme.mono; font.pixelSize: 11 }
                 Rectangle {
                     width: 235; height: 25; color: preview.ink("selection", preview.surface.toString())
                     Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "▸ Wallpapers"; color: preview.fg; font.family: Theme.mono; font.pixelSize: 11 }
                 }
-                Text { text: "  ideias.md"; color: preview.fg; font.family: Theme.mono; font.pixelSize: 11 }
+                Text { text: "  ideas.md"; color: preview.fg; font.family: Theme.mono; font.pixelSize: 11 }
             }
         }
         Rectangle {
+            visible: preview.showChrome
             y: 410; width: parent.width; height: 30; color: preview.view === "wallpaper" ? "transparent" : preview.bg
             Repeater {
                 model: preview.view === "wallpaper" ? [footerDate, footerTime] : []
@@ -157,7 +180,7 @@ Rectangle {
                     color: Qt.alpha(preview.bg, 0.88)
                 }
             }
-            Text { id: footerDate; x: 16; anchors.verticalCenter: parent.verticalCenter; text: "LOCAL   FRI 25 DEC"; color: preview.dim; font.family: Theme.mono; font.pixelSize: 10 }
+            Text { id: footerDate; x: 16; anchors.verticalCenter: parent.verticalCenter; text: "MACEIÓ   FRI 25 DEC"; color: preview.dim; font.family: Theme.mono; font.pixelSize: 10 }
             Text { id: footerTime; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; text: "10:24"; color: preview.fg; font.family: Theme.mono; font.pixelSize: 10 }
         }
     }

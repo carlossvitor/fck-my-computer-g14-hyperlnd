@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 import argparse
-from datetime import date
+from datetime import date, datetime, timedelta
 import json
 import math
 import os
 from pathlib import Path
 import re
-import sys
 import tempfile
 import time
 from urllib.parse import urlencode
@@ -17,7 +16,7 @@ CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "folio-dashb
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 DEADLINE = re.compile(r"📅\s*(\d{4}-\d{2}-\d{2})")
 TASK = re.compile(r"^\s*[-*+] \[([ xX])\]\s+(.+)$")
-PRIORITY = {"⏫": "Máxima", "🔺": "Alta", "🔼": "Média", "🔽": "Baixa", "⏬": "Mínima"}
+PRIORITY = {"⏫": "Highest", "🔺": "High", "🔼": "Medium", "🔽": "Low", "⏬": "Lowest"}
 SUFFIX = re.compile(r"\s[📅⏳🛫➕✅❌🔁⏫🔺🔼🔽⏬🆔⛔🏁]")
 
 
@@ -56,7 +55,7 @@ def weather():
         with urlopen("https://api.open-meteo.com/v1/forecast?" + query, timeout=6) as response:
             result = json.load(response)
         if not result.get("current") or not result.get("daily"):
-            raise ValueError("Previsão sem dados")
+            raise ValueError("No forecast data")
         result["updated"] = now
         cache_json("weather.json", result)
         return result
@@ -64,28 +63,73 @@ def weather():
         return {**cached, "stale": True} if cached.get("current") else {}
 
 
-def record_quota():
-    # Keep only the documented counters and their expirations.
-    limits = json.load(sys.stdin).get("rate_limits") or {}
-    windows = {}
-    for key in ("five_hour", "seven_day"):
-        item = limits.get(key)
-        if not isinstance(item, dict):
-            continue
-        used = item.get("used_percentage")
-        reset = item.get("resets_at")
-        if type(used) in (int, float) and math.isfinite(used) and 0 <= used <= 100 and type(reset) is int:
-            windows[key] = {"used": used, "reset": reset}
-    if windows:
-        cache_json("quota.json", {"windows": windows, "updated": int(time.time())})
-    return windows
+def codex_rate_limits(path):
+    # Read the end first so polling normally reads only one block.
+    try:
+        with path.open("rb") as file:
+            position = file.seek(0, os.SEEK_END)
+            trailing = b""
+            while position:
+                size = min(position, 65536)
+                position -= size
+                file.seek(position)
+                lines = (file.read(size) + trailing).split(b"\n")
+                trailing = lines.pop(0) if position else b""
+                for line in reversed(lines):
+                    if b'"token_count"' not in line or b'"rate_limits"' not in line:
+                        continue
+                    try:
+                        event = json.loads(line)
+                        payload = event.get("payload") or {}
+                        limits = payload.get("rate_limits")
+                        observed = datetime.fromisoformat(event["timestamp"]).timestamp()
+                    except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
+                        continue
+                    if (event.get("type") == "event_msg" and payload.get("type") == "token_count"
+                            and isinstance(limits, dict) and limits.get("limit_id") == "codex"):
+                        return observed, limits
+    except OSError:
+        pass
+    return 0, {}
 
 
 def quota():
-    data = read_json(CACHE / "quota.json")
-    now = int(time.time())
-    windows = {key: value for key, value in data.get("windows", {}).items() if value["reset"] > now}
-    return {"windows": windows, "updated": data.get("updated", 0)}
+    now = time.time()
+    codex_home = Path(os.environ.get("CODEX_HOME") or HOME / ".codex").expanduser()
+    cutoff = now - 7 * 24 * 60 * 60
+    candidates = []
+    for day in range(8):
+        directory = codex_home / "sessions" / (date.today() - timedelta(days=day)).strftime("%Y/%m/%d")
+        for path in directory.glob("rollout-*.jsonl"):
+            try:
+                modified = path.stat().st_mtime
+            except OSError:
+                continue
+            if modified >= cutoff:
+                candidates.append((modified, path))
+
+    observed, limits = 0, {}
+    for modified, path in sorted(candidates, reverse=True):
+        if modified < observed:
+            break
+        timestamp, snapshot = codex_rate_limits(path)
+        if timestamp > observed:
+            observed, limits = timestamp, snapshot
+
+    windows = {}
+    window_ids = {300: "five_hour", 10080: "seven_day"}
+    for slot in ("primary", "secondary"):
+        item = limits.get(slot)
+        if not isinstance(item, dict):
+            continue
+        duration = item.get("window_minutes")
+        used = item.get("used_percent")
+        reset = item.get("resets_at")
+        if (type(duration) is int and duration in window_ids
+                and type(used) in (int, float) and math.isfinite(used) and 0 <= used <= 100
+                and type(reset) is int and reset > now):
+            windows[window_ids[duration]] = {"used": used, "reset": reset}
+    return {"windows": windows, "updated": int(observed) if windows else 0}
 
 
 def number(path):
@@ -150,7 +194,7 @@ def graphics():
         temperatures = [number(path) for path in dev.glob("hwmon/hwmon*/temp1_input")]
         degrees = next((raw / 1000 for raw in temperatures if raw is not None), None)
         return {"usage": usage, "temperature": degrees, "name": "AMD · GPU integrada" if card.name in preferred else "AMD"}
-    return {"usage": None, "temperature": None, "name": "GPU indisponível"}
+    return {"usage": None, "temperature": None, "name": "GPU unavailable"}
 
 
 def metrics():
@@ -205,13 +249,13 @@ def read_tasks(source):
         title = SUFFIX.split(body, maxsplit=1)[0].strip()
         deadline = due[1] if due else ""
         if not deadline:
-            group = "Sem prazo"
+            group = "No due date"
         elif deadline < today:
-            group = "Atrasadas"
+            group = "Overdue"
         elif deadline == today:
-            group = "Hoje"
+            group = "Today"
         else:
-            group = "Próximas"
+            group = "Upcoming"
         entries.append({"title": title, "due": deadline, "priority": priority, "group": group})
     return sorted(entries, key=lambda task: task["due"] or "9999-12-31")
 
@@ -242,13 +286,12 @@ def obsidian():
 
 
 def main():
-    commands = {"weather": weather, "metrics": metrics, "quota": quota, "obsidian": obsidian, "record-quota": record_quota}
+    commands = {"weather": weather, "metrics": metrics, "quota": quota, "obsidian": obsidian}
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=commands)
     args = parser.parse_args()
     data = commands[args.command]()
-    if args.command != "record-quota":
-        print(json.dumps(data, ensure_ascii=False, allow_nan=False))
+    print(json.dumps(data, ensure_ascii=False, allow_nan=False))
 
 
 if __name__ == "__main__":

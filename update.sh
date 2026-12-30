@@ -13,6 +13,9 @@ desktop="$HOME/.config/quickshell/folio-hypr/platform/Desktop.qml"
 tray="$HOME/.config/quickshell/folio-hypr/platform/Tray.qml"
 ring="$HOME/.config/quickshell/folio-hypr/RingState.qml"
 start="$HOME/.config/hypr/g14/start.sh"
+idle="$HOME/.config/hypr/g14/idle.sh"
+menu="$HOME/.local/bin/desktop-menu-hypr"
+display_service="$HOME/.config/systemd/user/g14-display-watch.service"
 shot="$HOME/.config/quickshell/glyph-shot"
 shot_service="$HOME/.config/systemd/user/glyph-shot-hypr.service"
 [[ -f "$config" && -f "$session" && -f "$desktop" && -f "$tray" && -f "$ring" && -f "$start" ]] || {
@@ -34,16 +37,22 @@ cp -p -- "$desktop" "$backup/Desktop.qml"
 cp -p -- "$tray" "$backup/Tray.qml"
 cp -p -- "$ring" "$backup/RingState.qml"
 cp -p -- "$start" "$backup/start.sh"
+for file in "$idle" "$menu" "$display_service"; do
+    if [[ -f "$file" ]]; then cp -p -- "$file" "$backup/"; fi
+done
 if [[ -d "$shot" ]]; then mv -- "$shot" "$backup/glyph-shot"; fi
 if [[ -f "$shot_service" ]]; then cp -p -- "$shot_service" "$backup/glyph-shot-hypr.service"; fi
 cp -a -- "$script_dir/glyph-shot" "$shot"
 base64 -d "$script_dir/glyph-shot/components/shaders/dots.frag.qsb.b64" > "$shot/components/shaders/dots.frag.qsb"
 install -m 0644 "$script_dir/glyph-shot-hypr.service" "$shot_service"
+install -m 0644 "$script_dir/g14-display-watch.service" "$display_service"
 systemctl --user daemon-reload
 bash "$script_dir/scripts/folio-appearance.sh"
 install -m 0644 "$script_dir/hyprland.lua" "$config"
 install -m 0755 "$script_dir/g14-hypr-session" "$session"
 install -m 0755 "$script_dir/start.sh" "$start"
+install -m 0755 "$script_dir/idle.sh" "$idle"
+install -m 0755 "$script_dir/desktop-menu-hypr" "$menu"
 install -m 0644 "$script_dir/overrides/platform/HyprLogic.js" "$(dirname "$desktop")/HyprLogic.js"
 install -m 0644 "$script_dir/overrides/platform/Desktop.qml" "$desktop"
 install -m 0644 "$script_dir/overrides/RingState.qml" "$ring"
@@ -85,5 +94,8 @@ if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
     bash "$script_dir/install-overview.sh"
 fi
 bash "$script_dir/scripts/folio-panels.sh" install
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+    systemctl --user restart g14-hypr-idle.service g14-display-watch.service
+fi
 echo "Configuração atualizada. Saia e entre novamente para iniciar o Shiftray na bandeja."
 echo "Backup: $backup"

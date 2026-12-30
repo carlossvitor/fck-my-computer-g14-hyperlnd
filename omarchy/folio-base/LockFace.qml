@@ -60,7 +60,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: "It is " + Logic.spokenTime(clock.date) + " on a " + Qt.formatDateTime(clock.date, "dddd") + ". This desk is locked."
+            text: "It is " + Logic.spokenTime(clock.date) + " on a " + Qt.locale("en_GB").toString(clock.date, "dddd") + ". This desk is locked."
             color: Theme.fg
             lineHeight: 1.12
             font {

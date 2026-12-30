@@ -56,7 +56,7 @@ RowLayout {
         remaining = duration;
         save();
         if (counted)
-            Quickshell.execDetached(["notify-send", "Folio · foco", (resting ? "Hora da pausa." : "Pausa concluída.") + " Abra a central e clique em Silenciar alarme."]);
+            Quickshell.execDetached(["notify-send", "Folio · focus", (resting ? "Time for a break." : "Break finished.") + " Open Quick Settings and select Silence alarm."]);
     }
 
     function update(): void {
@@ -159,19 +159,19 @@ RowLayout {
         Layout.fillWidth: true
         spacing: 3
         Text {
-            text: timer.resting ? "Pausa" : "Foco"
+            text: timer.resting ? "Break" : "Focus"
             color: Theme.fg
             font.family: Theme.mono
             font.pixelSize: 14
         }
         Text {
-            text: "Sessão " + timer.session + " de " + timer.cycle
+            text: "Session " + timer.session + " of " + timer.cycle
             color: Theme.dim
             font.family: Theme.mono
             font.pixelSize: 11
         }
         Text {
-            text: "Hoje · " + timer.completed + " sessões"
+            text: "Today · " + timer.completed + " sessions"
             color: Theme.dim
             font.family: Theme.mono
             font.pixelSize: 10
@@ -179,12 +179,12 @@ RowLayout {
     }
     TimerButton {
         text: timer.alarming ? "■" : timer.end ? "Ⅱ" : "▶"
-        Accessible.name: timer.alarming ? "Silenciar alarme" : timer.end ? "Pausar" : "Iniciar sessão"
+        Accessible.name: timer.alarming ? "Silence alarm" : timer.end ? "Pause" : "Start session"
         onClicked: timer.toggle()
     }
     TimerButton {
         text: "▶|"
-        Accessible.name: "Pular etapa"
+        Accessible.name: "Skip phase"
         onClicked: timer.next(false)
     }
 }

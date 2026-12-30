@@ -68,7 +68,7 @@ DotView {
             anchors.horizontalCenter: parent.horizontalCenter
             screen: plate.screen
             lit: false
-            text: Qt.formatDate(plate.today, "d MMMM yyyy")
+            text: Qt.locale("en_GB").toString(plate.today, "d MMMM yyyy")
         }
     }
     MouseArea {

@@ -14,6 +14,7 @@ BottomLine 1.0 BottomLine.qml
 Page 1.0 Page.qml
 Ring 1.0 Ring.qml
 Picture 1.0 Picture.qml
+Words 1.0 Words.qml
 Orbit 1.0 Orbit.qml
 Dial 1.0 Dial.qml
 Numeral 1.0 Numeral.qml
@@ -32,7 +33,9 @@ FolioQuickCenter 1.0 FolioQuickCenter.qml
 FolioQuickBluetooth 1.0 FolioQuickBluetooth.qml
 FolioQuickFocus 1.0 FolioQuickFocus.qml
 FolioPowerMenu 1.0 FolioPowerMenu.qml
+TouchpadOsd 1.0 TouchpadOsd.qml
 FolioAppearance 1.0 FolioAppearance.qml
+FolioWallpaper 1.0 FolioWallpaper.qml
 ThemePreview 1.0 ThemePreview.qml
 FolioPowerDrawer 1.0 FolioPowerDrawer.qml
 FolioWifiPanel 1.0 FolioWifiPanel.qml

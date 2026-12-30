@@ -131,7 +131,7 @@ Surface {
                 Layout.fillWidth: true
                 spacing: 0
                 Repeater {
-                    model: ["Painel", "Mídia", "Desempenho", "Clima"]
+                    model: ["Overview", "Media", "Performance", "Weather"]
                     delegate: Item {
                         id: tabButton
                         required property int index
@@ -188,7 +188,7 @@ Surface {
                             Text {
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
-                                text: clock.date.toLocaleDateString(Qt.locale(), "dddd")
+                                text: clock.date.toLocaleDateString(Qt.locale("en_GB"), "dddd")
                                 color: Theme.dim
                                 font.family: Theme.mono
                                 font.pixelSize: 13
@@ -196,7 +196,7 @@ Surface {
                             Text {
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
-                                text: clock.date.toLocaleTimeString(Qt.locale(), "HH:mm")
+                                text: clock.date.toLocaleTimeString(Qt.locale("en_GB"), "HH:mm")
                                 color: Theme.fg
                                 font.family: Theme.serif
                                 font.pixelSize: Math.min(66, parent.width * 0.30)
@@ -204,7 +204,7 @@ Surface {
                             Text {
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
-                                text: clock.date.toLocaleDateString(Qt.locale(), "d MMM yyyy")
+                                text: clock.date.toLocaleDateString(Qt.locale("en_GB"), "d MMM yyyy")
                                 color: Theme.dim
                                 font.family: Theme.mono
                                 font.pixelSize: 12
@@ -227,12 +227,12 @@ Surface {
                         Column {
                             anchors { left: parent.left; right: parent.right; margins: 15; verticalCenter: parent.verticalCenter }
                             spacing: 5
-                            Text { text: Quickshell.env("USER") || "Usuário"; color: Theme.fg; font.family: Theme.mono; font.pixelSize: 15 }
-                            Text { text: "Arch Linux · Sway"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 }
+                            Text { text: Quickshell.env("USER") || "User"; color: Theme.fg; font.family: Theme.mono; font.pixelSize: 15 }
+                            Text { text: "Arch Linux · " + (Quickshell.env("XDG_CURRENT_DESKTOP") || "Sway"); color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 }
                             Text {
                                 readonly property var elapsed: readings.metrics.uptime
                                 visible: elapsed !== undefined
-                                text: elapsed === undefined ? "" : Math.floor(elapsed / 3600) + " h " + Math.floor(elapsed / 60) % 60 + " min ligado"
+                                text: elapsed === undefined ? "" : Math.floor(elapsed / 3600) + " h " + Math.floor(elapsed / 60) % 60 + " min uptime"
                                 color: Theme.dim
                                 font.family: Theme.mono
                                 font.pixelSize: 11
@@ -256,7 +256,7 @@ Surface {
                             spacing: 3
                             Text {
                                 Layout.fillWidth: true
-                                text: clock.date.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                                text: clock.date.toLocaleDateString(Qt.locale("en_GB"), "MMMM yyyy")
                                 color: Theme.fg
                                 font.family: Theme.mono
                                 font.pixelSize: 14
@@ -290,7 +290,7 @@ Surface {
                                         }
                                         Text {
                                             anchors.centerIn: parent
-                                            text: cell.index < 7 ? Qt.locale().dayName((cell.index + 6) % 7 + 1, Locale.ShortFormat).slice(0, 3) : cell.date.getDate()
+                                            text: cell.index < 7 ? Qt.locale("en_GB").dayName((cell.index + 6) % 7 + 1, Locale.ShortFormat).slice(0, 3) : cell.date.getDate()
                                             color: cell.today ? Theme.bg : cell.index < 7 || cell.date.getMonth() !== calendar.month ? Theme.dim : Theme.fg
                                             font.family: Theme.mono
                                             font.pixelSize: 11

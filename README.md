@@ -143,11 +143,20 @@ os controles e J/K também avançam ou voltam pelos controles com foco.
   e asusd.
 - **Tela** separa escala, resolução e frequência. O mapa permite selecionar
   uma tela, girá-la e arrastar a selecionada para reposicioná-la. O brilho da
-  tela interna aparece quando `amdgpu_bl1` está disponível. Confirme as
-  mudanças de imagem em 15 segundos. Fechar o painel solicita a reversão e o
-  temporizador continua mesmo após reiniciar a barra. Mudanças confirmadas
-  valem até recarregar o Hyprland ou sair da sessão. Se o HDMI não aparecer,
+  tela interna usa a interface de backlight disponível no kernel. Confirme as
+  mudanças em 15 segundos. Escape e o fechamento do painel pedem a reversão.
+  O serviço `g14-display-watch.service` reaplica os ajustes confirmados
+  quando o monitor volta a ser detectado. Se o HDMI não aparecer,
   confira Standard/Hybrid no Shiftray.
+- **Codex** mostra o percentual restante nas janelas de 5 horas e 7 dias,
+  com o horário da última leitura. Os dados vêm dos eventos da sessão local
+  do Codex em `${CODEX_HOME:-~/.codex}/sessions` e são atualizados conforme
+  novas leituras aparecem. Uma janela expirada fica sem valor até chegar
+  uma nova leitura.
+
+O modo opcional de 1650×1200 esticado usa os [plugins de tela](display-scaling/README.md).
+Use `bash update.sh` na sessão G14 para atualizar também os atalhos, os
+serviços de tela e suspensão e os comandos de aparência.
 
 O comando de atualização imprime o diretório de backup, com nome
 `~/.local/state/g14-hypr-migration/folio-panels-XXXXXXXX`. Para desfazer, use

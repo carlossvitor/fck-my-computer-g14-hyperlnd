@@ -20,7 +20,7 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "folio-obsidian"
 TASK_FILE = "Task/TaskForge.md"
 NOTES_FOLDER = "Notas rápidas"
-PRIORITIES = {"": "Normal", "🔺": "Máxima", "⏫": "Alta", "🔼": "Média", "🔽": "Baixa", "⏬": "Mínima"}
+PRIORITIES = {"": "Normal", "🔺": "Highest", "⏫": "High", "🔼": "Medium", "🔽": "Low", "⏬": "Lowest"}
 TASK = re.compile(r"^(?P<prefix>[ \t]*[-*+] \[)(?P<status>[ xX])(?P<body>\]\s+.+)$")
 DUE = re.compile(r"(?<=\s)📅[ \t]*(\d{4}-\d{2}-\d{2})")
 PRIORITY = re.compile(r"(?<=\s)[🔺⏫🔼🔽⏬](?=\s|$)")
@@ -61,7 +61,7 @@ def find_vault():
 
 def note_path(vault, name):
     if not isinstance(name, str) or not name or Path(name).is_absolute():
-        raise ValueError("Nota inválida.")
+        raise ValueError("Invalid note.")
     path = vault / name
     if path.is_symlink() or not path.resolve().is_relative_to(vault) or path.suffix != ".md" or not path.is_file():
         raise ValueError("A nota saiu do cofre ou foi movida.")
@@ -71,7 +71,7 @@ def note_path(vault, name):
 def task_path(vault):
     path = vault / TASK_FILE
     if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(vault):
-        raise ValueError("TaskForge indisponível neste cofre.")
+        raise ValueError("TaskForge is unavailable in this vault.")
     return path
 
 
@@ -90,7 +90,7 @@ def atomic_write(path, content, expected=None):
             os.fsync(file.fileno())
             staged.chmod(mode)
             if expected is not None and path.read_bytes() != expected:
-                raise ValueError("O TaskForge mudou durante a edição. Tente novamente.")
+                raise ValueError("TaskForge changed while you were editing. Try again.")
             if expected is None and not path.exists():
                 os.link(staged, path)
             else:
@@ -109,9 +109,9 @@ def task_rows(content, today):
         due_match = DUE.search(line)
         due = due_match[1] if due_match else ""
         priority = PRIORITY.search(line)
-        group = "Sem prazo"
+        group = "No due date"
         if due:
-            group = "Atrasadas" if due < today else "Hoje" if due == today else "Próximas"
+            group = "Overdue" if due < today else "Today" if due == today else "Upcoming"
         rows.append({
             "title": FIRST_FIELD.split(body, maxsplit=1)[0],
             "due": due,
@@ -156,12 +156,12 @@ def overview(vault):
 def new_note(vault, payload):
     content = payload.get("text", "")
     if not isinstance(content, str) or not content.strip() or len(content) > 12000:
-        raise ValueError("Escreva uma nota de até 12 mil caracteres.")
+        raise ValueError("Write a note of up to 12,000 characters.")
     text = content.strip()
-    name = re.sub(r'[^\w -]', '', text.splitlines()[0]).strip()[:64] or "Nota rápida"
+    name = re.sub(r'[^\w -]', '', text.splitlines()[0]).strip()[:64] or "Quick note"
     folder = vault / NOTES_FOLDER
     if folder.is_symlink():
-        raise ValueError("A pasta de notas rápidas é um link.")
+        raise ValueError("The quick notes folder is a symbolic link.")
     folder.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d %H-%M")
     path = folder / f"{name} · {stamp} · {uuid4().hex[:6]}.md"
@@ -177,13 +177,13 @@ def note_action(vault, payload, operation):
         atomic_write(pins_file, json.dumps({"notes": sorted(pinned)}, ensure_ascii=False).encode())
     elif operation == "trash-note":
         if not path.relative_to(vault).as_posix().startswith(NOTES_FOLDER + "/"):
-            raise ValueError("Use o Obsidian para gerenciar esta nota.")
+            raise ValueError("Use Obsidian to manage this note.")
         subprocess.run(["gio", "trash", "--", str(path)], check=True, timeout=8, capture_output=True)
     else:
         if shutil.which("wl-copy") is None:
-            raise ValueError("O wl-copy não está instalado.")
+            raise ValueError("wl-copy is not installed.")
         if path.stat().st_size > 1024 * 1024:
-            raise ValueError("Abra no Obsidian para copiar uma nota grande.")
+            raise ValueError("Open this note in Obsidian to copy it.")
         subprocess.run(["wl-copy", "--type", "text/plain;charset=utf-8"], input=path.read_bytes(),
                        check=True, timeout=8, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -192,13 +192,13 @@ def task_fields(payload):
     priority = payload.get("priority", "")
     due = payload.get("due", "").strip()
     if priority not in PRIORITIES:
-        raise ValueError("Selecione uma prioridade válida.")
+        raise ValueError("Select a valid priority.")
     if due:
         try:
             if date.fromisoformat(due).isoformat() != due:
                 raise ValueError
         except ValueError:
-            raise ValueError("Use a data no formato AAAA-MM-DD.") from None
+            raise ValueError("Use the YYYY-MM-DD date format.") from None
     return priority, due
 
 
@@ -213,7 +213,7 @@ def modify_task(vault, payload, operation):
     if operation == "add-task":
         name = payload.get("title", "").strip()
         if not name or len(name) > 480 or len(name.splitlines()) != 1:
-            raise ValueError("Escreva um título de até 480 caracteres, em uma linha.")
+            raise ValueError("Enter a single-line title of up to 480 characters.")
         priority, due = task_fields(payload)
         suffix = (" 📅 " + due) if due else ""
         line = "- [ ] " + name + (" " + priority if priority else "") + " ➕ " + today + suffix
@@ -223,15 +223,15 @@ def modify_task(vault, payload, operation):
     else:
         row = payload.get("row")
         if not isinstance(row, int) or row < 0 or row >= len(lines):
-            raise ValueError("A tarefa mudou no Obsidian. Atualize e tente de novo.")
+            raise ValueError("The task changed in Obsidian. Refresh and try again.")
         raw_line = lines[row]
         current = raw_line.rstrip("\r\n")
         newline = raw_line[len(current):]
         match = TASK.fullmatch(current)
         if not match or match["status"] != " " or sha256(current.encode()).hexdigest() != payload.get("token"):
-            raise ValueError("A tarefa mudou no Obsidian. Atualize e tente de novo.")
+            raise ValueError("The task changed in Obsidian. Refresh and try again.")
         if "🔁" in current:
-            raise ValueError("Conclua ou edite a tarefa recorrente no Obsidian.")
+            raise ValueError("Complete or edit the recurring task in Obsidian.")
         anchor = ANCHOR.search(current)
         suffix = (" " + anchor[0].strip()) if anchor else ""
         without_anchor = current[:anchor.start()] if anchor else current
@@ -256,7 +256,7 @@ def modify_task(vault, payload, operation):
             if row + 1 < len(lines):
                 following = lines[row + 1]
                 if following.strip() and len(following) - len(following.lstrip()) > prefix_width:
-                    raise ValueError("Abra no Obsidian para remover uma tarefa com conteúdo aninhado.")
+                    raise ValueError("Open this task in Obsidian to remove it and its nested content.")
             del lines[row]
 
     updated = "".join(lines).encode("utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8")
@@ -273,11 +273,11 @@ def modify_task(vault, payload, operation):
 def handle(operation, payload):
     vault = find_vault()
     if vault is None:
-        return {"error": "Cofre do Obsidian indisponível ou ambíguo."}
+        return {"error": "Could not identify an available Obsidian vault."}
     if operation == "list":
         return overview(vault)
     if payload.get("vault") != str(vault):
-        raise ValueError("O cofre mudou. Reabra o painel.")
+        raise ValueError("The vault changed. Reopen the panel.")
     STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (STATE / "write.lock").open("a") as lock:
         flock(lock, LOCK_EX)
@@ -299,12 +299,12 @@ def main():
     try:
         payload = {} if args.operation == "list" else json.loads(sys.stdin.readline(256000))
         if not isinstance(payload, dict):
-            raise ValueError("Dados inválidos.")
+            raise ValueError("Invalid data.")
         result = handle(args.operation, payload)
     except (ValueError, PermissionError) as error:
         result = {"error": str(error)}
     except (OSError, UnicodeError, subprocess.SubprocessError):
-        result = {"error": "O painel não conseguiu acessar ou atualizar os dados do Obsidian."}
+        result = {"error": "Could not access or update Obsidian data."}
     print(json.dumps(result, ensure_ascii=False))
 
 

@@ -11,6 +11,7 @@ QtObject {
     property var screen: null
     property bool locked: false
     property bool keys: false
+    property bool stayAwake: false
     property var menuItem: null
     property var menuScreen: null
     property real menuX: 0

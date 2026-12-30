@@ -48,21 +48,21 @@ def read_state():
 
 def load_theme(slug):
     if not SLUG.fullmatch(slug):
-        raise ValueError("Nome de tema inválido")
+        raise ValueError("Invalid theme name")
     path = THEMES / slug / "theme.json"
     theme = json.loads(path.read_text())
     colors = theme["colors"]
     for key in ("bg", "fg", "accent", "dim", "surface", "surface_alt", "red", "green", "yellow", "blue", "magenta", "cyan"):
         if key not in colors or not HEX.fullmatch(colors[key]):
-            raise ValueError(f"Cor inválida: {slug}/{key}")
+            raise ValueError(f"Invalid color: {slug}/{key}")
     for key, value in colors.items():
         if not isinstance(value, str) or not HEX.fullmatch(value):
-            raise ValueError(f"Cor inválida: {slug}/{key}")
+            raise ValueError(f"Invalid color: {slug}/{key}")
     if theme.get("mode") not in ("light", "dark"):
-        raise ValueError("O tema precisa declarar mode light ou dark")
+        raise ValueError("The theme must declare light or dark mode")
     for asset in theme.get("wallpapers", []):
         if not isinstance(asset, str) or Path(asset).is_absolute() or ".." in Path(asset).parts:
-            raise ValueError("Caminho de wallpaper inválido")
+            raise ValueError("Invalid wallpaper path")
         if not (path.parent / asset).is_file():
             raise ValueError(f"Wallpaper ausente: {slug}/{asset}")
     return theme
@@ -127,16 +127,16 @@ def border_from_omarchy(value):
     for token in tokens:
         match = re.fullmatch(r"rgb\(([0-9a-fA-F]{6})\)|rgba\(([0-9a-fA-F]{8})\)", token)
         if not match:
-            raise ValueError(f"Borda não suportada: {value}")
+            raise ValueError(f"Unsupported border: {value}")
         colors.append("#" + (match.group(1) + "ff" if match.group(1) else match.group(2)))
     if not colors:
-        raise ValueError("Borda vazia")
+        raise ValueError("Empty border")
     return {"colors": colors, "angle": angle}
 
 
 def import_palette(path, slug, name=None, source=None, replace=False):
     if not SLUG.fullmatch(slug) or slug == "original":
-        raise ValueError("Use um nome curto com letras minúsculas, números e hífens; original é reservado")
+        raise ValueError("Use a short name with lowercase letters, digits, and hyphens. The name 'original' is reserved")
     directory = path if path.is_dir() else path.parent
     palette_path = directory / "colors.toml" if path.is_dir() else path
     values = tomllib.loads(palette_path.read_text())
@@ -159,12 +159,12 @@ def import_palette(path, slug, name=None, source=None, replace=False):
         hypr_border(theme, role)
     target = THEMES / slug
     if target.exists() and not replace:
-        raise ValueError(f"O tema {slug} já existe; use --replace para atualizar com backup")
+        raise ValueError(f"Theme {slug} already exists. Use --replace to create a backup and update it")
     for key, color in theme["colors"].items():
         if not isinstance(color, str) or not HEX.fullmatch(color):
-            raise ValueError(f"Cor inválida no arquivo: {key}")
+            raise ValueError(f"Invalid color in file: {key}")
     if mode not in ("light", "dark"):
-        raise ValueError("Modo de tema inválido")
+        raise ValueError("Invalid theme mode")
     # Only copy passive images; upstream scripts, hooks and config are not imported.
     assets = sorted(p for p in (directory / "backgrounds").glob("*")
                     if p.is_file() and p.suffix.lower() in IMAGES)
@@ -265,20 +265,20 @@ def run(command):
     try:
         process = subprocess.run(command, text=True, capture_output=True, timeout=8)
         if process.returncode:
-            print(f"Aviso: {' '.join(command[:2])}: {process.stderr.strip() or process.stdout.strip()}", file=sys.stderr)
+            print(f"Warning: {' '.join(command[:2])}: {process.stderr.strip() or process.stdout.strip()}", file=sys.stderr)
         return process.returncode == 0
     except (OSError, subprocess.TimeoutExpired) as error:
-        print(f"Aviso: {error}", file=sys.stderr)
+        print(f"Warning: {error}", file=sys.stderr)
         return False
 
 
 def image_path(value):
     parsed = urlparse(value)
     if parsed.scheme and parsed.scheme != "file":
-        raise ValueError("Escolha um arquivo local de imagem")
+        raise ValueError("Choose a local image file")
     path = Path(unquote(parsed.path) if parsed.scheme == "file" else value).expanduser().resolve(strict=True)
     if not path.is_file() or path.suffix.lower() not in IMAGES:
-        raise ValueError("Formatos aceitos: PNG, JPG, JPEG, WEBP e BMP")
+        raise ValueError("Supported formats: PNG, JPG, JPEG, WEBP, and BMP")
     return path
 
 
@@ -287,10 +287,10 @@ def hypr_border(theme, role):
     if spec:
         colors = spec.get("colors", [])
         if not colors or any(not isinstance(c, str) or not re.fullmatch(r"#[0-9a-fA-F]{8}", c) for c in colors):
-            raise ValueError("Cores de borda inválidas")
+            raise ValueError("Invalid border colors")
         angle = spec.get("angle", 0)
         if not isinstance(angle, (int, float)) or not 0 <= angle <= 360:
-            raise ValueError("Ângulo de borda inválido")
+            raise ValueError("Invalid border angle")
         entries = ", ".join(json.dumps("rgba(" + c[1:] + ")") for c in colors)
         return '{ colors = { ' + entries + ' }, angle = ' + str(angle) + ' }'
     c = theme["colors"]
@@ -312,10 +312,26 @@ def select_background(state, view, wallpaper=None):
     if view == "wallpaper":
         image_path(state.get("wallpaper", ""))
     if view not in DYNAMIC_VIEWS + ("wallpaper",):
-        raise ValueError("Plano de fundo inválido")
+        raise ValueError("Invalid background")
     state["view"] = view
     if view in DYNAMIC_VIEWS:
         state["dynamic_view"] = view
+
+
+def theme_wallpapers(slug, theme):
+    return [THEMES / slug / asset for asset in theme.get("wallpapers", [])]
+
+
+def next_wallpaper():
+    state = read_state()
+    slug = state["theme"]
+    images = [path.resolve() for path in theme_wallpapers(slug, load_theme(slug))]
+    if not images:
+        return
+    current = Path(state.get("wallpaper", "")).resolve()
+    index = images.index(current) if state.get("view") == "wallpaper" and current in images else -1
+    select_background(state, "wallpaper", str(images[(index + 1) % len(images)]))
+    save_state(state)
 
 
 def apply(slug, reload=True, view=None, wallpaper=None):
@@ -323,8 +339,13 @@ def apply(slug, reload=True, view=None, wallpaper=None):
     c = theme["colors"]
     state = read_state()
     state["themes"] = catalog()
-    if view or wallpaper:
-        select_background(state, view, wallpaper)
+    if view is None and wallpaper is None:
+        images = theme_wallpapers(slug, theme)
+        if slug != "original" and images:
+            wallpaper = str(images[0])
+        else:
+            view = "dynamic"
+    select_background(state, view, wallpaper)
     hypr = 'hl.config({ general = { col = { active_border = ' + hypr_border(theme, "active") + ', inactive_border = ' + hypr_border(theme, "inactive") + ' } } })\n'
     files = {
         CONFIG / "quickshell/folio/colors.json": json.dumps(c, indent=2) + "\n",
@@ -345,33 +366,36 @@ def apply(slug, reload=True, view=None, wallpaper=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Temas e fundos do Folio")
+    parser = argparse.ArgumentParser(description="Folio themes and backgrounds")
     sub = parser.add_subparsers(dest="command", required=True)
-    listing = sub.add_parser("list", help="Listar temas")
+    listing = sub.add_parser("list", help="List themes")
     listing.add_argument("--json", action="store_true")
-    sub.add_parser("current", help="Mostrar tema ativo")
-    setting = sub.add_parser("set", help="Aplicar tema")
+    sub.add_parser("current", help="Show the active theme")
+    setting = sub.add_parser("set", help="Apply theme")
     setting.add_argument("name")
     setting.add_argument("--no-reload", action="store_true", help=argparse.SUPPRESS)
     backgrounds = setting.add_mutually_exclusive_group()
     backgrounds.add_argument("--view", choices=VIEWS)
-    backgrounds.add_argument("--wallpaper", help="Aplicar também esta imagem de fundo")
-    background = sub.add_parser("background", help="Selecionar fundo interativo ou wallpaper")
+    backgrounds.add_argument("--wallpaper", help="Also apply this background image")
+    background = sub.add_parser("background", help="Choose an interactive background or wallpaper")
     background.add_argument("view", choices=VIEWS)
-    wallpaper = sub.add_parser("wallpaper", help="Selecionar imagem como fundo")
+    wallpaper = sub.add_parser("wallpaper", help="Use an image as the background")
     wallpaper.add_argument("path")
-    importing = sub.add_parser("import", help="Importar a paleta colors.toml de um tema Omarchy")
+    sub.add_parser("next-wallpaper", help="Switch to the active theme's next wallpaper")
+    importing = sub.add_parser("import", help="Import an Omarchy theme's colors.toml palette")
     importing.add_argument("path", type=Path)
     importing.add_argument("--name", required=True)
     importing.add_argument("--label")
     importing.add_argument("--source")
-    importing.add_argument("--replace", action="store_true", help="Atualizar um tema existente com backup")
-    sub.add_parser("menu", help="Abrir seletor visual de aparência")
-    preview = sub.add_parser("preview", help="Abrir a prévia de um tema sem aplicá-lo")
+    importing.add_argument("--replace", action="store_true", help="Back up and update an existing theme")
+    sub.add_parser("menu", help="Open the appearance picker")
+    sub.add_parser("wallpaper-menu", help="Open the wallpaper picker")
+    preview = sub.add_parser("preview", help="Preview a theme")
     preview.add_argument("name")
     args = parser.parse_args()
-    if args.command == "menu":
-        return 0 if run(["qs", "ipc", "-c", "folio-hypr", "call", "folioAppearance", "toggle"]) else 1
+    if args.command in ("menu", "wallpaper-menu"):
+        method = "toggle" if args.command == "menu" else "wallpaper"
+        return 0 if run(["qs", "ipc", "-c", "folio-hypr", "call", "folioAppearance", method]) else 1
     if args.command == "preview":
         load_theme(args.name)
         return 0 if run(["qs", "ipc", "-c", "folio-hypr", "call", "folioAppearance", "preview", args.name]) else 1
@@ -400,6 +424,8 @@ def main():
             select_background(state, "wallpaper", args.path)
             save_state(state)
             print(state["wallpaper"])
+        elif args.command == "next-wallpaper":
+            next_wallpaper()
     return 0
 
 
